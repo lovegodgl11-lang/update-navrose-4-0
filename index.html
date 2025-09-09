@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Blank Project</title><meta name="title" content="Blank Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+<script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><style id="__livecodes_styles__"></style><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script>
+<script>window.livecodes = window.livecodes || {};</script><title>Blank Project</title><meta name="title" content="Blank Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NS Business Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; }
+        .nav-tab { padding: 10px 15px; border-bottom: 2px solid transparent; transition: all 0.2s; cursor: pointer; color: #4b5563; }
+        .nav-tab.active { border-color: #2563eb; color: #1f2937; font-weight: 600; }
+        .nav-tab:hover { border-color: #d1d5db; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; }
+        .btn { padding: 8px 16px; border-radius: 6px; font-weight: 500; }
+        .btn-primary { background-color: #2563eb; color: white; }
+        .small-btn { padding: 4px 8px; font-size: 0.875rem; border-radius: 4px; }
+        .small-btn.primary { background-color: #2563eb; color: white; }
+        .small-btn.ghost { background-color: transparent; border: 1px solid #d1d5db; color: #4b5563; }
+        .table-wrap { background-color: white; border-radius: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+        .table-scroll { overflow-x: auto; }
+        .table-scroll table { min-width: 600px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: #333; color: white; padding: 10px 20px; border-radius: 5px; display: none; z-index: 2000; }
+        .hidden-details { display: none; }
+    </style>
+
+
+
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between py-4">
+                <h1 class="text-2xl font-bold text-gray-800">NS App</h1>
+                <nav id="nav-header" class="flex space-x-4">
+                    <div class="nav-tab active" data-tab="dashboard">Dashboard</div>
+                    <div class="nav-tab" data-tab="orders">Orders</div>
+                    <div class="nav-tab" data-tab="new-order">New Suit Order</div>
+                    <div class="nav-tab" data-tab="alterations">Alterations</div>
+                    <div class="nav-tab" data-tab="payments">Payments</div>
+                    <div class="nav-tab" data-tab="reminders">Reminders</div>
+                    <div class="nav-tab" data-tab="alerts">Alerts</div>
+                    <div class="nav-tab" data-tab="ai-suggestions">AI Suggestions</div>
+                    <div class="nav-tab" data-tab="customer-profiles">Customer Profiles</div>
+                    <div class="nav-tab" data-tab="nap-book">Nap Book</div>
+                    <div class="nav-tab" data-tab="worker-manager">Shop Worker</div>
+                    <div class="nav-tab" data-tab="market-estimator">Market Budget</div>
+                    <div class="nav-tab" data-tab="backup-restore">Backup/Restore</div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-8 overflow-y-auto">
+        <div id="app-content">
+            </div>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Global data arrays
+        let orders = [];
+        let customerData = {};
+        let reminders = [];
+        let expenses = [];
+        let investments = [];
+        let workerProduction = [];
+        let napBookData = [];
+        let alertSettings = {};
+        let marketItems = [];
+        let alterations = []; // New array for alteration data
+        let editingOrderId = null;
+        let editingAlterationId = null;
+        let editingReminderId = null;
+        let editingNapId = null;
+        let editingProductionId = null;
+        let editingEstimatorId = null;
+        let editingExpenseId = null;
+        let editingInvestmentId = null;
+        
+        // Utility functions
+        function uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+        function escapeHtml(text) { return text ? text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;") : ''; }
+        function toYMD(dateString) { return dateString ? new Date(dateString).toISOString().slice(0, 10) : 'N/A'; }
+        function todayYMD() { return new Date().toISOString().slice(0, 10); }
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        // Data Management
+        function saveAll() {
+            const data = { orders, customerData, reminders, expenses, investments, workerProduction, napBookData, alertSettings, alterations, marketItems };
+            localStorage.setItem('ns_app_data', JSON.stringify(data));
+        }
+
+        function loadAll() {
+            try {
+                const storedData = JSON.parse(localStorage.getItem('ns_app_data'));
+                if (storedData) {
+                    orders = storedData.orders || [];
+                    customerData = storedData.customerData || {};
+                    reminders = storedData.reminders || [];
+                    expenses = storedData.expenses || [];
+                    investments = storedData.investments || [];
+                    workerProduction = storedData.workerProduction || [];
+                    napBookData = storedData.napBookData || [];
+                    alertSettings = storedData.alertSettings || {};
+                    alterations = storedData.alterations || [];
+                    marketItems = storedData.marketItems || [];
+                }
+            } catch (e) {
+                console.error("Failed to load data from localStorage", e);
+            }
+        }
+        
+        // --- Tab Rendering Functions ---
+
+        // Dashboard
+        function renderDashboard() {
+            const appContent = document.getElementById('app-content');
+            const totalOrders = orders.length;
+            const totalAlterations = alterations.length;
+            const totalIncome = orders.reduce((sum, o) => sum + parseFloat(o.receivedPayment || 0) + parseFloat(o.alterationAmount || 0), 0) + alterations.reduce((sum, a) => sum + parseFloat(a.amount || 0), 0);
+            const totalExpense = expenses.reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+            const netProfit = totalIncome - totalExpense;
+            const monthlyData = {};
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            for (let i = 0; i < 6; i++) {
+                const d = new Date(currentYear, currentMonth - i, 1);
+                const monthYear = `${d.toLocaleString('default', { month: 'short' })}-${d.getFullYear()}`;
+                monthlyData[monthYear] = { income: 0, expense: 0 };
+            }
+            orders.forEach(o => { const date = new Date(o.receivedDate || o.bookingDate); const monthYear = `${date.toLocaleString('default', { month: 'short' })}-${date.getFullYear()}`; if (monthlyData[monthYear]) { monthlyData[monthYear].income += parseFloat(o.receivedPayment || 0) + parseFloat(o.alterationAmount || 0); } });
+            alterations.forEach(a => { const date = new Date(a.date); const monthYear = `${date.toLocaleString('default', { month: 'short' })}-${date.getFullYear()}`; if (monthlyData[monthYear]) { monthlyData[monthYear].income += parseFloat(a.amount || 0); } });
+            expenses.forEach(e => { const date = new Date(e.date); const monthYear = `${date.toLocaleString('default', { month: 'short' })}-${date.getFullYear()}`; if (monthlyData[monthYear]) { monthlyData[monthYear].expense += parseFloat(e.amount || 0); } });
+            const chartLabels = Object.keys(monthlyData).reverse();
+            const chartIncomeData = Object.values(monthlyData).map(m => m.income).reverse();
+            const chartExpenseData = Object.values(monthlyData).map(m => m.expense).reverse();
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Dashboard</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-center mb-6">
+                    <div class="p-4 border rounded shadow-sm bg-blue-100"><h4 class="text-sm text-blue-700">Total Orders</h4><p class="text-2xl font-bold mt-1 text-blue-800">${totalOrders + totalAlterations}</p></div>
+                    <div class="p-4 border rounded shadow-sm bg-green-100"><h4 class="text-sm text-green-700">Total Income</h4><p class="text-2xl font-bold mt-1 text-green-800">₹${totalIncome.toFixed(2)}</p></div>
+                    <div class="p-4 border rounded shadow-sm bg-red-100"><h4 class="text-sm text-red-700">Total Expense</h4><p class="text-2xl font-bold mt-1 text-red-800">₹${totalExpense.toFixed(2)}</p></div>
+                    <div class="p-4 border rounded shadow-sm ${netProfit >= 0 ? 'bg-green-100' : 'bg-red-100'}"><h4 class="text-sm text-gray-600">Net Profit</h4><p class="text-2xl font-bold mt-1">₹${netProfit.toFixed(2)}</p></div>
+                </div>
+                <div class="table-wrap p-4"><h3 class="text-xl font-semibold mb-3">Last 6 Months Income vs. Expense</h3>
+                    <div class="chart-container" style="height: 350px;"><canvas id="incomeExpenseChart"></canvas></div>
+                </div>
+            `;
+            const ctx = document.getElementById('incomeExpenseChart').getContext('2d');
+            new Chart(ctx, { type: 'bar', data: { labels: chartLabels, datasets: [{ label: 'Income', data: chartIncomeData, backgroundColor: 'rgba(75, 192, 192, 0.6)', borderColor: 'rgba(75, 192, 192, 1)', borderWidth: 1 }, { label: 'Expense', data: chartExpenseData, backgroundColor: 'rgba(255, 99, 132, 0.6)', borderColor: 'rgba(255, 99, 132, 1)', borderWidth: 1 }] },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount (₹)' } } } }
+            });
+        }
+        
+        // Orders
+        function renderOrdersTable() {
+            const appContent = document.getElementById('app-content');
+            const totalAmountDue = orders.reduce((sum, order) => sum + (parseFloat(order.totalAmount || 0) - parseFloat(order.receivedPayment || 0)), 0);
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Orders</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center mb-6">
+                    <div class="p-4 border rounded shadow-sm bg-blue-100"><h4 class="text-sm text-blue-700">Total Orders</h4><p class="text-2xl font-bold mt-1 text-blue-800">${orders.length}</p></div>
+                    <div class="p-4 border rounded shadow-sm bg-red-100"><h4 class="text-sm text-red-700">Total Amount Due</h4><p class="text-2xl font-bold mt-1 text-red-800">₹${totalAmountDue.toFixed(2)}</p></div>
+                    <div class="p-4 border rounded shadow-sm bg-green-100"><h4 class="text-sm text-green-700">Total Received</h4><p class="text-2xl font-bold mt-1 text-green-800">₹${orders.reduce((sum, o) => sum + parseFloat(o.receivedPayment || 0), 0).toFixed(2)}</p></div>
+                </div>
+                <div class="table-wrap p-3">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold">All Orders</h3>
+                        <input type="text" id="order-search" class="form-input w-48" placeholder="Search orders..." />
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Order No.</th><th class="py-2 px-3 border-b">Customer</th><th class="py-2 px-3 border-b">Type</th><th class="py-2 px-3 border-b">Booking Date</th><th class="py-2 px-3 border-b">Total</th><th class="py-2 px-3 border-b">Paid</th><th class="py-2 px-3 border-b">Due</th><th class="py-2 px-3 border-b">Alteration</th><th class="py-2 px-3 border-b">Status</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('order-search').addEventListener('input', fillOrdersTable);
+            fillOrdersTable();
+        }
+        function fillOrdersTable() {
+            const tbody = document.getElementById('orders-tbody');
+            const searchValue = document.getElementById('order-search').value.toLowerCase();
+            const filteredOrders = orders.filter(o => o.customerName.toLowerCase().includes(searchValue) || o.orderNo.toLowerCase().includes(searchValue) || o.mobile.includes(searchValue));
+            if (filteredOrders.length === 0) { tbody.innerHTML = `<tr><td colspan="10" class="py-4 text-center text-gray-500">No orders found.</td></tr>`; return; }
+            const rows = filteredOrders.map(o => {
+                const dueAmount = parseFloat(o.totalAmount || 0) - parseFloat(o.receivedPayment || 0);
+                const statusColor = o.isComplete ? 'text-green-600' : (dueAmount > 0 ? 'text-red-600' : 'text-orange-600');
+                const paymentButton = dueAmount > 0 ? `<button class="small-btn primary" onclick="handlePaymentReceive('${o.id}')">Pay</button>` : '';
+                const toggleButton = `<button class="small-btn ${o.isComplete ? 'ghost' : 'primary'}" onclick="toggleOrderComplete('${o.id}')">${o.isComplete ? 'Pending' : 'Completed'}</button>`;
+                return `
+                    <tr>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.orderNo)}</td>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.customerName)}</td>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.orderType)}</td>
+                        <td class="py-2 px-3 border-b">${toYMD(o.bookingDate)}</td>
+                        <td class="py-2 px-3 border-b">₹${parseFloat(o.totalAmount || 0).toFixed(2)}</td>
+                        <td class="py-2 px-3 border-b">₹${parseFloat(o.receivedPayment || 0).toFixed(2)}</td>
+                        <td class="py-2 px-3 border-b">₹${dueAmount.toFixed(2)}</td>
+                        <td class="py-2 px-3 border-b">₹${parseFloat(o.alterationAmount || 0).toFixed(2)}</td>
+                        <td class="py-2 px-3 border-b ${statusColor}">${o.isComplete ? 'Completed' : 'Pending'}</td>
+                        <td class="py-2 px-3 border-b">
+                            ${paymentButton}
+                            ${toggleButton}
+                            <button class="small-btn ghost" onclick="editOrder('${o.id}')">Edit</button>
+                            <button class="small-btn ghost" onclick="deleteOrder('${o.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            tbody.innerHTML = rows;
+        }
+        function handlePaymentReceive(id) {
+            const orderToUpdate = orders.find(o => o.id === Number(id));
+            if (!orderToUpdate) { showToast('Order not found!'); return; }
+            const totalDue = parseFloat(orderToUpdate.totalAmount || 0) - parseFloat(orderToUpdate.receivedPayment || 0);
+            const amount = prompt(`Enter amount to receive for order ${orderToUpdate.orderNo}:`, totalDue.toFixed(2));
+            if (amount === null || isNaN(amount) || amount <= 0) { showToast('Payment cancelled or invalid amount.'); return; }
+            const newPayment = parseFloat(orderToUpdate.receivedPayment || 0) + parseFloat(amount);
+            orderToUpdate.receivedPayment = newPayment.toFixed(2);
+            if (newPayment >= parseFloat(orderToUpdate.totalAmount)) { orderToUpdate.isComplete = true; }
+            saveAll(); showToast('Payment received!'); fillOrdersTable();
+        }
+        function toggleOrderComplete(id) {
+            const orderToUpdate = orders.find(o => o.id === Number(id));
+            if (!orderToUpdate) { showToast('Order not found!'); return; }
+            orderToUpdate.isComplete = !orderToUpdate.isComplete;
+            saveAll(); showToast('Order status updated!'); fillOrdersTable();
+        }
+        function editOrder(id) { renderNewOrderForm(); const orderToEdit = orders.find(o => o.id === Number(id)); if (!orderToEdit) { showToast('Order not found!'); return; }
+            document.getElementById('order-no').value = orderToEdit.orderNo; document.getElementById('order-no').disabled = true; document.getElementById('order-type').value = orderToEdit.orderType;
+            document.getElementById('customer-name').value = orderToEdit.customerName; document.getElementById('customer-mobile').value = orderToEdit.mobile; document.getElementById('booking-date').value = toYMD(orderToEdit.bookingDate);
+            document.getElementById('delivery-date').value = toYMD(orderToEdit.deliveryDate); document.getElementById('total-amount').value = orderToEdit.totalAmount; document.getElementById('received-payment').value = orderToEdit.receivedPayment; document.getElementById('is-complete').checked = orderToEdit.isComplete;
+            document.getElementById('order-notes').value = orderToEdit.notes; document.getElementById('alteration-amount').value = orderToEdit.alterationAmount || 0; editingOrderId = id; showToast('Editing order...');
+        }
+        function deleteOrder(id) { if (confirm('Are you sure you want to delete this order?')) { orders = orders.filter(o => o.id !== Number(id)); saveAll(); showToast('Order deleted!'); fillOrdersTable(); } }
+        
+        // New Suit Order
+        function renderNewOrderForm() {
+            const appContent = document.getElementById('app-content');
+            const newOrderNo = 'ORD-' + uid();
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">New Suit Order</h2>
+                <div class="table-wrap p-4">
+                    <form id="order-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium text-gray-700">Order No.</label><input type="text" id="order-no" class="form-input" value="${newOrderNo}" readonly required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Order Type</label><select id="order-type" class="form-select" required><option value="Suit">Suit</option><option value="Shirt">Shirt</option><option value="Pant">Pant</option><option value="Lehenga">Lehenga</option><option value="Blouse">Blouse</option></select></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Customer Name</label><input type="text" id="customer-name" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Customer Mobile</label><input type="tel" id="customer-mobile" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Booking Date</label><input type="date" id="booking-date" class="form-input" value="${todayYMD()}" required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Delivery Date</label><input type="date" id="delivery-date" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Total Amount</label><input type="number" id="total-amount" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Received Payment</label><input type="number" id="received-payment" class="form-input" value="0"></div>
+                            <div><label class="block text-sm font-medium text-gray-700">Alteration Amount</label><input type="number" id="alteration-amount" class="form-input" value="0"></div>
+                            <div class="flex items-center"><input type="checkbox" id="is-complete" class="form-checkbox h-4 w-4 text-indigo-600"><label for="is-complete" class="ml-2 text-sm text-gray-700">Is Complete?</label></div>
+                        </div>
+                        <div><label class="block text-sm font-medium text-gray-700">Notes</label><textarea id="order-notes" class="form-textarea"></textarea></div>
+                        <button type="submit" class="btn btn-primary w-full">Save Order</button>
+                    </form>
+                </div>
+            `;
+            document.getElementById('order-form').addEventListener('submit', handleOrderSubmit);
+        }
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const newOrder = {
+                id: editingOrderId || uid(), orderNo: document.getElementById('order-no').value, orderType: document.getElementById('order-type').value, customerName: document.getElementById('customer-name').value, mobile: document.getElementById('customer-mobile').value,
+                bookingDate: document.getElementById('booking-date').value, deliveryDate: document.getElementById('delivery-date').value, totalAmount: document.getElementById('total-amount').value, receivedPayment: document.getElementById('received-payment').value,
+                alterationAmount: document.getElementById('alteration-amount').value, isComplete: document.getElementById('is-complete').checked, notes: document.getElementById('order-notes').value
+            };
+            if (editingOrderId) { orders = orders.map(o => o.id === editingOrderId ? newOrder : o); editingOrderId = null; showToast('Order updated!'); } else { orders.push(newOrder); showToast('Order saved!'); }
+            saveAll(); document.getElementById('order-form').reset();
+            const customer = { name: newOrder.customerName, mobile: newOrder.mobile };
+            if (!customerData[newOrder.mobile]) { customerData[newOrder.mobile] = customer; saveAll(); }
+        }
+
+        // Alterations
+        function renderAlterationsForm() {
+            editingAlterationId = null;
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Alterations</h2>
+                <div class="table-wrap mb-4 p-3">
+                    <h3 class="text-xl font-semibold mb-3">Add/Edit Alteration</h3>
+                    <form id="alteration-form" class="space-y-3">
+                        <div><label class="text-sm">Customer Name</label><input type="text" id="alt-customer-name" class="form-input" required /></div>
+                        <div><label class="text-sm">Mobile Number</label><input type="tel" id="alt-mobile" class="form-input" required /></div>
+                        <div><label class="text-sm">Item</label><input type="text" id="alt-item" class="form-input" placeholder="e.g., Suit, Shirt" required /></div>
+                        <div><label class="text-sm">Alteration Details</label><textarea id="alt-notes" class="form-textarea" required></textarea></div>
+                        <div><label class="text-sm">Date</label><input type="date" id="alt-date" class="form-input" value="${todayYMD()}" required /></div>
+                        <div><label class="text-sm">Amount (₹)</label><input type="number" id="alt-amount" class="form-input" value="0" required /></div>
+                        <button type="submit" class="small-btn primary">Save Alteration</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditAlteration()" id="cancel-alt-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-3">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold">Alteration History</h3>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <input type="date" id="alt-filter-from" class="form-input w-full md:w-auto">
+                            <input type="date" id="alt-filter-to" class="form-input w-full md:w-auto">
+                            <input type="text" id="alt-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Date</th><th class="py-2 px-3 border-b">Customer</th><th class="py-2 px-3 border-b">Item</th><th class="py-2 px-3 border-b">Details</th><th class="py-2 px-3 border-b">Amount</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="alteration-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('alteration-form').addEventListener('submit', handleAlterationSubmit);
+            document.getElementById('alt-search').addEventListener('input', fillAlterationsTable);
+            document.getElementById('alt-filter-from').addEventListener('change', fillAlterationsTable);
+            document.getElementById('alt-filter-to').addEventListener('change', fillAlterationsTable);
+            fillAlterationsTable();
+        }
+
+        function handleAlterationSubmit(e) {
+            e.preventDefault();
+            const newAlteration = {
+                id: editingAlterationId || uid(),
+                date: document.getElementById('alt-date').value,
+                customerName: document.getElementById('alt-customer-name').value,
+                mobile: document.getElementById('alt-mobile').value,
+                item: document.getElementById('alt-item').value,
+                notes: document.getElementById('alt-notes').value,
+                amount: parseFloat(document.getElementById('alt-amount').value || 0)
+            };
+            if (editingAlterationId) {
+                alterations = alterations.map(alt => alt.id === Number(editingAlterationId) ? newAlteration : alt);
+                showToast('Alteration updated.');
+            } else {
+                alterations.push(newAlteration);
+                showToast('Alteration saved.');
+            }
+            editingAlterationId = null;
+            document.getElementById('cancel-alt-btn').style.display = 'none';
+            saveAll();
+            fillAlterationsTable();
+            document.getElementById('alteration-form').reset();
+            const customer = { name: newAlteration.customerName, mobile: newAlteration.mobile };
+            if (!customerData[newAlteration.mobile]) { customerData[newAlteration.mobile] = customer; saveAll(); }
+        }
+
+        function fillAlterationsTable() {
+            const tbody = document.getElementById('alteration-tbody');
+            const search = document.getElementById('alt-search').value.toLowerCase();
+            const fromDate = document.getElementById('alt-filter-from').value;
+            const toDate = document.getElementById('alt-filter-to').value;
+            const filteredAlterations = alterations
+                .filter(alt => {
+                    const matchesSearch = alt.customerName.toLowerCase().includes(search) || alt.mobile.includes(search) || alt.item.toLowerCase().includes(search) || alt.notes.toLowerCase().includes(search);
+                    const matchesDate = (!fromDate || alt.date >= fromDate) && (!toDate || alt.date <= toDate);
+                    return matchesSearch && matchesDate;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const rows = filteredAlterations.map(alt => `
+                <tr>
+                    <td class="py-2 px-3 border-b">${toYMD(alt.date)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(alt.customerName)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(alt.item)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(alt.notes)}</td>
+                    <td class="py-2 px-3 border-b">₹${alt.amount.toFixed(2)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editAlteration('${alt.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteAlteration('${alt.id}')">Del</button></td>
+                </tr>
+            `).join('');
+            tbody.innerHTML = rows || `<tr><td colspan="6" class="py-4 text-center text-gray-500">No alteration entries found.</td></tr>`;
+        }
+
+        function editAlteration(id) {
+            const alterationToEdit = alterations.find(alt => alt.id === Number(id));
+            if (!alterationToEdit) { showToast('Alteration not found!'); return; }
+            document.getElementById('alt-customer-name').value = alterationToEdit.customerName;
+            document.getElementById('alt-mobile').value = alterationToEdit.mobile;
+            document.getElementById('alt-item').value = alterationToEdit.item;
+            document.getElementById('alt-notes').value = alterationToEdit.notes;
+            document.getElementById('alt-date').value = alterationToEdit.date;
+            document.getElementById('alt-amount').value = alterationToEdit.amount;
+            editingAlterationId = id;
+            document.getElementById('cancel-alt-btn').style.display = 'inline-block';
+            showToast('Editing alteration...');
+        }
+
+        function cancelEditAlteration() {
+            editingAlterationId = null;
+            document.getElementById('alteration-form').reset();
+            document.getElementById('cancel-alt-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+
+        function deleteAlteration(id) {
+            if (confirm('Are you sure you want to delete this alteration entry?')) {
+                alterations = alterations.filter(alt => alt.id !== Number(id));
+                saveAll();
+                showToast('Alteration deleted.');
+                fillAlterationsTable();
+            }
+        }
+        
+        // Payments Tab
+        function renderPayments() {
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Payments Ledgers</h2>
+                <div class="flex gap-4 mb-8">
+                    <button class="btn btn-primary" onclick="showExpenseLedger()">Expense Ledger</button>
+                    <button class="btn btn-primary" onclick="showInvestmentLedger()">Investment Ledger</button>
+                </div>
+                <div id="ledger-view">
+                    <p class="text-gray-500">Please select a ledger to view details.</p>
+                </div>
+            `;
+        }
+
+        function showExpenseLedger() {
+            editingExpenseId = null;
+            const ledgerView = document.getElementById('ledger-view');
+            const totalExpense = expenses.reduce((sum, e) => sum + parseFloat(e.amount || 0), 0);
+            ledgerView.innerHTML = `
+                <h3 class="text-xl font-semibold mb-3">Expense Ledger</h3>
+                <div class="table-wrap p-4 mb-4">
+                    <h4 class="font-semibold mb-3">Add/Edit Expense</h4>
+                    <form id="expense-form" class="space-y-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="text-sm">Date</label><input type="date" id="exp-date" class="form-input" value="${todayYMD()}" required></div>
+                            <div><label class="text-sm">Category</label><select id="exp-type" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="Home Bill">Home Bill</option>
+                                <option value="Foods">Foods</option>
+                                <option value="Shop Bills">Shop Bills</option>
+                                <option value="Shop Material">Shop Material</option>
+                                <option value="Worker Salary">Worker Salary</option>
+                                <option value="School Fee">School Fee</option>
+                                <option value="Extra Expense">Extra Expense</option>
+                            </select></div>
+                            <div class="col-span-1 md:col-span-2"><label class="text-sm">Description</label><input type="text" id="exp-notes" class="form-input" placeholder="Description" required></div>
+                            <div class="col-span-1 md:col-span-2"><label class="text-sm">Amount (₹)</label><input type="number" id="exp-amount" class="form-input" placeholder="Amount (₹)" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Expense</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditExpense()" id="cancel-exp-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h4 class="font-semibold text-lg">Expense History</h4>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <input type="date" id="exp-filter-from" class="form-input w-full md:w-auto">
+                            <input type="date" id="exp-filter-to" class="form-input w-full md:w-auto">
+                            <input type="text" id="exp-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Date</th><th class="py-2 px-3 border-b">Category</th><th class="py-2 px-3 border-b">Description</th><th class="py-2 px-3 border-b">Amount</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="expense-tbody"></tbody>
+                            <tfoot id="expense-tfoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('expense-form').addEventListener('submit', handleExpenseSubmit);
+            document.getElementById('exp-search').addEventListener('input', fillExpensesTable);
+            document.getElementById('exp-filter-from').addEventListener('change', fillExpensesTable);
+            document.getElementById('exp-filter-to').addEventListener('change', fillExpensesTable);
+            fillExpensesTable();
+        }
+
+        function fillExpensesTable() {
+            const tbody = document.getElementById('expense-tbody');
+            const search = document.getElementById('exp-search').value.toLowerCase();
+            const fromDate = document.getElementById('exp-filter-from').value;
+            const toDate = document.getElementById('exp-filter-to').value;
+            let totalAmount = 0;
+            const filteredExpenses = expenses
+                .filter(e => {
+                    const matchesSearch = e.notes.toLowerCase().includes(search) || e.type.toLowerCase().includes(search);
+                    const matchesDate = (!fromDate || e.date >= fromDate) && (!toDate || e.date <= toDate);
+                    return matchesSearch && matchesDate;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredExpenses.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">No expenses found.</td></tr>`;
+                document.getElementById('expense-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="3">Grand Total</td><td class="py-2 px-3 border-t-2">₹0.00</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+                return;
+            }
+
+            const rows = filteredExpenses.map(e => {
+                totalAmount += parseFloat(e.amount);
+                return `<tr>
+                    <td class="py-2 px-3 border-b">${toYMD(e.date)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(e.type)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(e.notes)}</td>
+                    <td class="py-2 px-3 border-b">₹${parseFloat(e.amount).toFixed(2)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editExpense('${e.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteExpense('${e.id}')">Del</button></td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = rows;
+            document.getElementById('expense-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="3">Grand Total</td><td class="py-2 px-3 border-t-2">₹${totalAmount.toFixed(2)}</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+        }
+
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('exp-date').value;
+            const type = document.getElementById('exp-type').value;
+            const notes = document.getElementById('exp-notes').value;
+            const amount = parseFloat(document.getElementById('exp-amount').value || 0);
+
+            if (editingExpenseId) {
+                const expenseIndex = expenses.findIndex(exp => exp.id === Number(editingExpenseId));
+                if (expenseIndex !== -1) {
+                    expenses[expenseIndex] = { id: Number(editingExpenseId), date, type, notes, amount };
+                    showToast('Expense updated!');
+                }
+                editingExpenseId = null;
+                document.getElementById('cancel-exp-btn').style.display = 'none';
+            } else {
+                const newExpense = { id: uid(), date, type, notes, amount };
+                expenses.push(newExpense);
+                showToast('Expense saved!');
+            }
+            saveAll();
+            document.getElementById('expense-form').reset();
+            fillExpensesTable();
+        }
+
+        function editExpense(id) {
+            const expenseToEdit = expenses.find(e => e.id === Number(id));
+            if (!expenseToEdit) { showToast('Expense not found!'); return; }
+            document.getElementById('exp-date').value = expenseToEdit.date;
+            document.getElementById('exp-type').value = expenseToEdit.type;
+            document.getElementById('exp-notes').value = expenseToEdit.notes;
+            document.getElementById('exp-amount').value = expenseToEdit.amount;
+            editingExpenseId = id;
+            document.getElementById('cancel-exp-btn').style.display = 'inline-block';
+            showToast('Editing expense...');
+        }
+        
+        function cancelEditExpense() {
+            editingExpenseId = null;
+            document.getElementById('expense-form').reset();
+            document.getElementById('cancel-exp-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                expenses = expenses.filter(e => e.id !== Number(id));
+                saveAll();
+                showToast('Expense deleted.');
+                fillExpensesTable();
+            }
+        }
+        
+        function showInvestmentLedger() {
+            editingInvestmentId = null;
+            const ledgerView = document.getElementById('ledger-view');
+            const totalInvestment = investments.reduce((sum, i) => sum + parseFloat(i.amount || 0), 0);
+            ledgerView.innerHTML = `
+                <h3 class="text-xl font-semibold mb-3">Investment Ledger</h3>
+                <div class="table-wrap p-4 mb-4">
+                    <h4 class="font-semibold mb-3">Add/Edit Investment</h4>
+                    <form id="investment-form" class="space-y-2">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="text-sm">Date</label><input type="date" id="inv-date" class="form-input" value="${todayYMD()}" required></div>
+                            <div><label class="text-sm">Category</label><select id="inv-type" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="Bank Saving">Bank Saving</option>
+                                <option value="Cash in Hand">Cash in Hand</option>
+                                <option value="Demat A/C">Demat A/C</option>
+                                <option value="MF/SIP">MF/SIP</option>
+                            </select></div>
+                            <div class="col-span-1 md:col-span-2"><label class="text-sm">Description</label><input type="text" id="inv-notes" class="form-input" placeholder="Description" required></div>
+                            <div class="col-span-1 md:col-span-2"><label class="text-sm">Amount (₹)</label><input type="number" id="inv-amount" class="form-input" placeholder="Amount (₹)" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Investment</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditInvestment()" id="cancel-inv-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h4 class="font-semibold text-lg">Investment History</h4>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <input type="date" id="inv-filter-from" class="form-input w-full md:w-auto">
+                            <input type="date" id="inv-filter-to" class="form-input w-full md:w-auto">
+                            <input type="text" id="inv-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Date</th><th class="py-2 px-3 border-b">Category</th><th class="py-2 px-3 border-b">Description</th><th class="py-2 px-3 border-b">Amount</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="investment-tbody"></tbody>
+                            <tfoot id="investment-tfoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('investment-form').addEventListener('submit', handleInvestmentSubmit);
+            document.getElementById('inv-search').addEventListener('input', fillInvestmentsTable);
+            document.getElementById('inv-filter-from').addEventListener('change', fillInvestmentsTable);
+            document.getElementById('inv-filter-to').addEventListener('change', fillInvestmentsTable);
+            fillInvestmentsTable();
+        }
+        
+        function fillInvestmentsTable() {
+            const tbody = document.getElementById('investment-tbody');
+            const search = document.getElementById('inv-search').value.toLowerCase();
+            const fromDate = document.getElementById('inv-filter-from').value;
+            const toDate = document.getElementById('inv-filter-to').value;
+            let totalAmount = 0;
+            const filteredInvestments = investments
+                .filter(i => {
+                    const matchesSearch = i.notes.toLowerCase().includes(search) || i.type.toLowerCase().includes(search);
+                    const matchesDate = (!fromDate || i.date >= fromDate) && (!toDate || i.date <= toDate);
+                    return matchesSearch && matchesDate;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (filteredInvestments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-500">No investments found.</td></tr>`;
+                document.getElementById('investment-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="3">Grand Total</td><td class="py-2 px-3 border-t-2">₹0.00</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+                return;
+            }
+
+            const rows = filteredInvestments.map(i => {
+                totalAmount += parseFloat(i.amount);
+                return `<tr>
+                    <td class="py-2 px-3 border-b">${toYMD(i.date)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(i.type)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(i.notes)}</td>
+                    <td class="py-2 px-3 border-b">₹${parseFloat(i.amount).toFixed(2)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editInvestment('${i.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteInvestment('${i.id}')">Del</button></td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = rows;
+            document.getElementById('investment-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="3">Grand Total</td><td class="py-2 px-3 border-t-2">₹${totalAmount.toFixed(2)}</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+        }
+
+        function handleInvestmentSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('inv-date').value;
+            const type = document.getElementById('inv-type').value;
+            const notes = document.getElementById('inv-notes').value;
+            const amount = parseFloat(document.getElementById('inv-amount').value || 0);
+            
+            if (editingInvestmentId) {
+                const investmentIndex = investments.findIndex(inv => inv.id === Number(editingInvestmentId));
+                if (investmentIndex !== -1) {
+                    investments[investmentIndex] = { id: Number(editingInvestmentId), date, type, notes, amount };
+                    showToast('Investment updated!');
+                }
+                editingInvestmentId = null;
+                document.getElementById('cancel-inv-btn').style.display = 'none';
+            } else {
+                const newInvestment = { id: uid(), date, type, notes, amount };
+                investments.push(newInvestment);
+                showToast('Investment saved!');
+            }
+            saveAll();
+            document.getElementById('investment-form').reset();
+            fillInvestmentsTable();
+        }
+
+        function editInvestment(id) {
+            const investmentToEdit = investments.find(i => i.id === Number(id));
+            if (!investmentToEdit) { showToast('Investment not found!'); return; }
+            document.getElementById('inv-date').value = investmentToEdit.date;
+            document.getElementById('inv-type').value = investmentToEdit.type;
+            document.getElementById('inv-notes').value = investmentToEdit.notes;
+            document.getElementById('inv-amount').value = investmentToEdit.amount;
+            editingInvestmentId = id;
+            document.getElementById('cancel-inv-btn').style.display = 'inline-block';
+            showToast('Editing investment...');
+        }
+
+        function cancelEditInvestment() {
+            editingInvestmentId = null;
+            document.getElementById('investment-form').reset();
+            document.getElementById('cancel-inv-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+
+        function deleteInvestment(id) {
+            if (confirm('Are you sure you want to delete this investment?')) {
+                investments = investments.filter(i => i.id !== Number(id));
+                saveAll();
+                showToast('Investment deleted.');
+                fillInvestmentsTable();
+            }
+        }
+        // Reminders
+        function renderReminders() {
+            editingReminderId = null;
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Reminders</h2>
+                <div class="table-wrap p-4 mb-4">
+                    <h3 class="font-semibold text-lg mb-3">Add/Edit Reminder</h3>
+                    <form id="reminder-form" class="space-y-2">
+                        <div><label class="text-sm">Reminder Date</label><input type="date" id="reminder-date" class="form-input" required></div>
+                        <div><label class="text-sm">Reminder Note</label><input type="text" id="reminder-note" class="form-input" placeholder="e.g., call customer 9876543210" required></div>
+                        <button type="submit" class="btn btn-primary">Save Reminder</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditReminder()" id="cancel-rem-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <h3 class="font-semibold text-lg mb-3">All Reminders</h3>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Date</th><th class="py-2 px-3 border-b">Note</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="reminders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('reminder-form').addEventListener('submit', handleReminderSubmit);
+            fillRemindersTable();
+        }
+        function handleReminderSubmit(e) {
+            e.preventDefault();
+            const newReminder = {
+                id: editingReminderId || uid(),
+                date: document.getElementById('reminder-date').value,
+                note: document.getElementById('reminder-note').value
+            };
+            if (editingReminderId) {
+                reminders = reminders.map(rem => rem.id === Number(editingReminderId) ? newReminder : rem);
+                showToast('Reminder updated!');
+            } else {
+                reminders.push(newReminder);
+                showToast('Reminder saved!');
+            }
+            editingReminderId = null;
+            document.getElementById('cancel-rem-btn').style.display = 'none';
+            saveAll();
+            document.getElementById('reminder-form').reset();
+            fillRemindersTable();
+        }
+        function fillRemindersTable() {
+            const tbody = document.getElementById('reminders-tbody');
+            const sortedReminders = reminders.sort((a, b) => new Date(a.date) - new Date(b.date));
+            const rows = sortedReminders.map(rem => `
+                <tr>
+                    <td class="py-2 px-3 border-b">${toYMD(rem.date)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(rem.note)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editReminder('${rem.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteReminder('${rem.id}')">Del</button></td>
+                </tr>
+            `).join('');
+            tbody.innerHTML = rows || `<tr><td colspan="3" class="py-4 text-center text-gray-500">No reminders found.</td></tr>`;
+        }
+        function editReminder(id) {
+            const reminderToEdit = reminders.find(rem => rem.id === Number(id));
+            if (!reminderToEdit) { showToast('Reminder not found!'); return; }
+            document.getElementById('reminder-date').value = reminderToEdit.date;
+            document.getElementById('reminder-note').value = reminderToEdit.note;
+            editingReminderId = id;
+            document.getElementById('cancel-rem-btn').style.display = 'inline-block';
+            showToast('Editing reminder...');
+        }
+        function cancelEditReminder() {
+            editingReminderId = null;
+            document.getElementById('reminder-form').reset();
+            document.getElementById('cancel-rem-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+        function deleteReminder(id) {
+            if (confirm('Are you sure you want to delete this reminder?')) {
+                reminders = reminders.filter(rem => rem.id !== Number(id));
+                saveAll();
+                showToast('Reminder deleted.');
+                fillRemindersTable();
+            }
+        }
+        // Alerts
+        function renderAlerts() {
+            const appContent = document.getElementById('app-content');
+            const alertCount = reminders.filter(r => new Date(r.date) <= new Date()).length;
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Alerts & Reminders</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="p-4 border rounded shadow-sm bg-red-100"><h4 class="text-sm text-red-700">Pending Alerts</h4><p class="text-2xl font-bold mt-1 text-red-800">${alertCount}</p></div>
+                    <div class="p-4 border rounded shadow-sm bg-green-100"><h4 class="text-sm text-green-700">Completed Orders</h4><p class="text-2xl font-bold mt-1 text-green-800">${orders.filter(o => o.isComplete).length}</p></div>
+                </div>
+                <div class="table-wrap p-4 mb-4">
+                    <h3 class="font-semibold text-lg mb-3">Overdue Orders (Delivery Date Passed)</h3>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Order No.</th><th class="py-2 px-3 border-b">Customer</th><th class="py-2 px-3 border-b">Delivery Date</th><th class="py-2 px-3 border-b">Status</th></tr></thead>
+                            <tbody id="overdue-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="table-wrap p-4">
+                    <h3 class="font-semibold text-lg mb-3">Pending Payments</h3>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Order No.</th><th class="py-2 px-3 border-b">Customer</th><th class="py-2 px-3 border-b">Due Amount</th></tr></thead>
+                            <tbody id="due-payment-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            const overdueOrders = orders.filter(o => !o.isComplete && new Date(o.deliveryDate) < new Date());
+            const overdueTbody = document.getElementById('overdue-tbody');
+            if (overdueOrders.length === 0) {
+                overdueTbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-500">No overdue orders.</td></tr>`;
+            } else {
+                overdueTbody.innerHTML = overdueOrders.map(o => `
+                    <tr>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.orderNo)}</td>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.customerName)}</td>
+                        <td class="py-2 px-3 border-b">${toYMD(o.deliveryDate)}</td>
+                        <td class="py-2 px-3 border-b text-red-600">Pending</td>
+                    </tr>
+                `).join('');
+            }
+            const duePayments = orders.filter(o => parseFloat(o.totalAmount || 0) > parseFloat(o.receivedPayment || 0));
+            const duePaymentTbody = document.getElementById('due-payment-tbody');
+            if (duePayments.length === 0) {
+                duePaymentTbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-gray-500">No pending payments.</td></tr>`;
+            } else {
+                duePaymentTbody.innerHTML = duePayments.map(o => `
+                    <tr>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.orderNo)}</td>
+                        <td class="py-2 px-3 border-b">${escapeHtml(o.customerName)}</td>
+                        <td class="py-2 px-3 border-b">₹${(parseFloat(o.totalAmount) - parseFloat(o.receivedPayment)).toFixed(2)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+        
+        // AI Suggestions
+        function renderAISuggestions() {
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">AI Suggestions</h2>
+                <div class="table-wrap p-4">
+                    <h3 class="font-semibold text-lg mb-3">Suggestions Based on Your Data</h3>
+                    <p class="text-gray-600">This section would provide AI-powered suggestions based on your orders and payments data, such as:</p>
+                    <ul class="list-disc list-inside mt-4 space-y-2 text-gray-700">
+                        <li>**Customer Follow-ups:** Reminders to contact customers with overdue payments.</li>
+                        <li>**Marketing Ideas:** Suggestions for promotions based on popular suit types or trends.</li>
+                        <li>**Stock Management:** Alerts for low stock on certain materials.</li>
+                        <li>**Worker Efficiency:** Insights on worker production and potential bottlenecks.</li>
+                    </ul>
+                    <div class="mt-4 p-4 border rounded bg-gray-50 text-sm text-gray-600">
+                        <p>Currently, this is a placeholder. Future updates will include these features.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Customer Profiles
+        function renderCustomerProfiles() {
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Customer Profiles</h2>
+                <div class="table-wrap p-3">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-semibold">All Customers</h3>
+                        <input type="text" id="customer-search" class="form-input w-48" placeholder="Search customers..." />
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Name</th><th class="py-2 px-3 border-b">Mobile</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="customers-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="customer-details-section" class="hidden-details mt-4 table-wrap p-4"></div>
+            `;
+            document.getElementById('customer-search').addEventListener('input', fillCustomersTable);
+            fillCustomersTable();
+        }
+        function fillCustomersTable() {
+            const tbody = document.getElementById('customers-tbody');
+            const searchValue = document.getElementById('customer-search').value.toLowerCase();
+            const filteredCustomers = Object.values(customerData).filter(c => c.name.toLowerCase().includes(searchValue) || c.mobile.includes(searchValue));
+            if (filteredCustomers.length === 0) { tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-gray-500">No customers found.</td></tr>`; return; }
+            const rows = filteredCustomers.map(c => `
+                <tr>
+                    <td class="py-2 px-3 border-b">${escapeHtml(c.name)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(c.mobile)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn primary" onclick="showCustomerDetails('${c.mobile}')">View Profile</button></td>
+                </tr>
+            `).join('');
+            tbody.innerHTML = rows;
+        }
+        function showCustomerDetails(mobile) {
+            const customer = customerData[mobile];
+            const ordersForCustomer = orders.filter(o => o.mobile === mobile);
+            const alterationsForCustomer = alterations.filter(a => a.mobile === mobile);
+            const measurements = napBookData.find(m => m.mobile === mobile);
+            const detailsSection = document.getElementById('customer-details-section');
+            if (!customer) { detailsSection.classList.add('hidden-details'); showToast('Customer not found!'); return; }
+            detailsSection.classList.remove('hidden-details');
+            let ordersHtml = ordersForCustomer.length > 0 ? ordersForCustomer.map(o => `
+                <div class="p-3 border rounded mb-2">
+                    <p><strong>Order No.:</strong> ${escapeHtml(o.orderNo)}</p>
+                    <p><strong>Type:</strong> ${escapeHtml(o.orderType)}</p>
+                    <p><strong>Booking Date:</strong> ${toYMD(o.bookingDate)}</p>
+                    <p><strong>Delivery Date:</strong> ${toYMD(o.deliveryDate)}</p>
+                    <p><strong>Status:</strong> <span class="${o.isComplete ? 'text-green-600' : 'text-red-600'}">${o.isComplete ? 'Completed' : 'Pending'}</span></p>
+                </div>
+            `).join('') : '<p class="text-gray-500">No suit orders found.</p>';
+            let alterationsHtml = alterationsForCustomer.length > 0 ? alterationsForCustomer.map(a => `
+                <div class="p-3 border rounded mb-2">
+                    <p><strong>Item:</strong> ${escapeHtml(a.item)}</p>
+                    <p><strong>Details:</strong> ${escapeHtml(a.notes)}</p>
+                    <p><strong>Date:</strong> ${toYMD(a.date)}</p>
+                    <p><strong>Amount:</strong> ₹${a.amount.toFixed(2)}</p>
+                </div>
+            `).join('') : '<p class="text-gray-500">No alteration entries found.</p>';
+            let measurementsHtml = '';
+            if (measurements) {
+                measurementsHtml = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div><strong>Chest:</strong> ${escapeHtml(measurements.chest)}</div>
+                        <div><strong>Stomach:</strong> ${escapeHtml(measurements.stomach)}</div>
+                        <div><strong>Hip:</strong> ${escapeHtml(measurements.hip)}</div>
+                        <div><strong>Shoulder:</strong> ${escapeHtml(measurements.shoulder)}</div>
+                        <div><strong>Sleeve Length:</strong> ${escapeHtml(measurements.sleeveLength)}</div>
+                        <div><strong>Bicep:</strong> ${escapeHtml(measurements.bicep)}</div>
+                        <div><strong>Cuff:</strong> ${escapeHtml(measurements.cuff)}</div>
+                        <div><strong>Jacket Length:</strong> ${escapeHtml(measurements.jacketLength)}</div>
+                        <div><strong>Pant Length:</strong> ${escapeHtml(measurements.pantLength)}</div>
+                        <div><strong>Thigh:</strong> ${escapeHtml(measurements.thigh)}</div>
+                        <div><strong>Knee:</strong> ${escapeHtml(measurements.knee)}</div>
+                        <div><strong>Calf:</strong> ${escapeHtml(measurements.calf)}</div>
+                        <div><strong>Bottom:</strong> ${escapeHtml(measurements.bottom)}</div>
+                    </div>
+                `;
+            } else {
+                measurementsHtml = '<p class="text-gray-500">No measurements found for this customer.</p>';
+            }
+            detailsSection.innerHTML = `
+                <button class="small-btn ghost float-right" onclick="hideCustomerDetails()">Close</button>
+                <h3 class="text-xl font-semibold mb-3">Customer Profile: ${escapeHtml(customer.name)} (${escapeHtml(customer.mobile)})</h3>
+                <h4 class="font-semibold mt-4">Measurements</h4>
+                <div class="p-3 border rounded mb-4">${measurementsHtml}</div>
+                <h4 class="font-semibold">Suit Orders</h4>
+                <div class="p-3 border rounded mb-4">${ordersHtml}</div>
+                <h4 class="font-semibold">Alterations</h4>
+                <div class="p-3 border rounded">${alterationsHtml}</div>
+            `;
+        }
+        function hideCustomerDetails() {
+            document.getElementById('customer-details-section').classList.add('hidden-details');
+        }
+
+        // Nap Book
+        function renderNapBook() {
+            editingNapId = null;
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Nap Book (Measurements)</h2>
+                <div class="table-wrap mb-4 p-4">
+                    <h3 class="font-semibold text-lg mb-3">Add/Edit Customer Measurements</h3>
+                    <form id="nap-form" class="space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium">Customer Name</label><input type="text" id="nap-customer-name" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Customer Mobile</label><input type="tel" id="nap-customer-mobile" class="form-input" required></div>
+                        </div>
+                        <h4 class="text-md font-semibold mt-4">Jacket Measurements</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div><label class="block text-sm font-medium">Chest</label><input type="text" id="nap-chest" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Stomach</label><input type="text" id="nap-stomach" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Hip</label><input type="text" id="nap-hip" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Shoulder</label><input type="text" id="nap-shoulder" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Sleeve Length</label><input type="text" id="nap-sleeve-length" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Bicep</label><input type="text" id="nap-bicep" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Cuff</label><input type="text" id="nap-cuff" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Jacket Length</label><input type="text" id="nap-jacket-length" class="form-input"></div>
+                        </div>
+                        <h4 class="text-md font-semibold mt-4">Pant Measurements</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div><label class="block text-sm font-medium">Pant Length</label><input type="text" id="nap-pant-length" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Thigh</label><input type="text" id="nap-thigh" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Knee</label><input type="text" id="nap-knee" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Calf</label><input type="text" id="nap-calf" class="form-input"></div>
+                            <div><label class="block text-sm font-medium">Bottom</label><input type="text" id="nap-bottom" class="form-input"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Measurements</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditNap()" id="cancel-nap-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold">Saved Measurements</h3>
+                        <input type="text" id="nap-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Customer Name</th><th class="py-2 px-3 border-b">Mobile</th><th class="py-2 px-3 border-b">Measurements</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="nap-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('nap-form').addEventListener('submit', handleNapSubmit);
+            document.getElementById('nap-search').addEventListener('input', fillNapTable);
+            fillNapTable();
+        }
+        function handleNapSubmit(e) {
+            e.preventDefault();
+            const mobile = document.getElementById('nap-customer-mobile').value;
+            const newMeasurements = {
+                id: editingNapId || uid(),
+                customerName: document.getElementById('nap-customer-name').value,
+                mobile: mobile,
+                chest: document.getElementById('nap-chest').value,
+                stomach: document.getElementById('nap-stomach').value,
+                hip: document.getElementById('nap-hip').value,
+                shoulder: document.getElementById('nap-shoulder').value,
+                sleeveLength: document.getElementById('nap-sleeve-length').value,
+                bicep: document.getElementById('nap-bicep').value,
+                cuff: document.getElementById('nap-cuff').value,
+                jacketLength: document.getElementById('nap-jacket-length').value,
+                pantLength: document.getElementById('nap-pant-length').value,
+                thigh: document.getElementById('nap-thigh').value,
+                knee: document.getElementById('nap-knee').value,
+                calf: document.getElementById('nap-calf').value,
+                bottom: document.getElementById('nap-bottom').value
+            };
+            if (editingNapId) {
+                napBookData = napBookData.map(m => m.id === Number(editingNapId) ? newMeasurements : m);
+                showToast('Measurements updated!');
+            } else {
+                napBookData.push(newMeasurements);
+                showToast('Measurements saved!');
+            }
+            editingNapId = null;
+            document.getElementById('cancel-nap-btn').style.display = 'none';
+            saveAll();
+            document.getElementById('nap-form').reset();
+            fillNapTable();
+            const customer = { name: newMeasurements.customerName, mobile: newMeasurements.mobile };
+            if (!customerData[newMeasurements.mobile]) { customerData[newMeasurements.mobile] = customer; saveAll(); }
+        }
+        function fillNapTable() {
+            const tbody = document.getElementById('nap-tbody');
+            const search = document.getElementById('nap-search').value.toLowerCase();
+            const filteredMeasurements = napBookData.filter(m => m.customerName.toLowerCase().includes(search) || m.mobile.includes(search));
+            const rows = filteredMeasurements.map(m => `
+                <tr>
+                    <td class="py-2 px-3 border-b">${escapeHtml(m.customerName)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(m.mobile)}</td>
+                    <td class="py-2 px-3 border-b">
+                        <button class="small-btn primary" onclick="showCustomerDetails('${m.mobile}')">View</button>
+                    </td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editNap('${m.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteNap('${m.id}')">Del</button></td>
+                </tr>
+            `).join('');
+            tbody.innerHTML = rows || `<tr><td colspan="4" class="py-4 text-center text-gray-500">No measurements found.</td></tr>`;
+        }
+        function editNap(id) {
+            const napToEdit = napBookData.find(m => m.id === Number(id));
+            if (!napToEdit) { showToast('Measurements not found!'); return; }
+            document.getElementById('nap-customer-name').value = napToEdit.customerName;
+            document.getElementById('nap-customer-mobile').value = napToEdit.mobile;
+            document.getElementById('nap-chest').value = napToEdit.chest;
+            document.getElementById('nap-stomach').value = napToEdit.stomach;
+            document.getElementById('nap-hip').value = napToEdit.hip;
+            document.getElementById('nap-shoulder').value = napToEdit.shoulder;
+            document.getElementById('nap-sleeve-length').value = napToEdit.sleeveLength;
+            document.getElementById('nap-bicep').value = napToEdit.bicep;
+            document.getElementById('nap-cuff').value = napToEdit.cuff;
+            document.getElementById('nap-jacket-length').value = napToEdit.jacketLength;
+            document.getElementById('nap-pant-length').value = napToEdit.pantLength;
+            document.getElementById('nap-thigh').value = napToEdit.thigh;
+            document.getElementById('nap-knee').value = napToEdit.knee;
+            document.getElementById('nap-calf').value = napToEdit.calf;
+            document.getElementById('nap-bottom').value = napToEdit.bottom;
+            editingNapId = id;
+            document.getElementById('cancel-nap-btn').style.display = 'inline-block';
+            showToast('Editing measurements...');
+        }
+        function cancelEditNap() {
+            editingNapId = null;
+            document.getElementById('nap-form').reset();
+            document.getElementById('cancel-nap-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+        function deleteNap(id) {
+            if (confirm('Are you sure you want to delete this measurement entry?')) {
+                napBookData = napBookData.filter(m => m.id !== Number(id));
+                saveAll();
+                showToast('Measurement entry deleted.');
+                fillNapTable();
+            }
+        }
+
+        // Worker Manager
+        function renderWorkerManager() {
+            editingProductionId = null;
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Shop Worker</h2>
+                <div class="table-wrap p-4 mb-4">
+                    <h3 class="font-semibold text-lg mb-3">Add/Edit Worker Production</h3>
+                    <form id="worker-form" class="space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium">Worker Name</label><input type="text" id="worker-name" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Production Date</label><input type="date" id="production-date" class="form-input" value="${todayYMD()}" required></div>
+                            <div><label class="block text-sm font-medium">Item</label><input type="text" id="production-item" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Quantity</label><input type="number" id="production-quantity" class="form-input" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Production</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditProduction()" id="cancel-prod-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold">Worker Production History</h3>
+                        <div class="flex gap-2 w-full md:w-auto">
+                            <input type="date" id="prod-filter-from" class="form-input w-full md:w-auto">
+                            <input type="date" id="prod-filter-to" class="form-input w-full md:w-auto">
+                            <input type="text" id="prod-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                        </div>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Worker</th><th class="py-2 px-3 border-b">Date</th><th class="py-2 px-3 border-b">Item</th><th class="py-2 px-3 border-b">Quantity</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="worker-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('worker-form').addEventListener('submit', handleWorkerSubmit);
+            document.getElementById('prod-search').addEventListener('input', fillWorkerTable);
+            document.getElementById('prod-filter-from').addEventListener('change', fillWorkerTable);
+            document.getElementById('prod-filter-to').addEventListener('change', fillWorkerTable);
+            fillWorkerTable();
+        }
+        function handleWorkerSubmit(e) {
+            e.preventDefault();
+            const newProduction = {
+                id: editingProductionId || uid(),
+                workerName: document.getElementById('worker-name').value,
+                productionDate: document.getElementById('production-date').value,
+                item: document.getElementById('production-item').value,
+                quantity: document.getElementById('production-quantity').value
+            };
+            if (editingProductionId) {
+                workerProduction = workerProduction.map(p => p.id === Number(editingProductionId) ? newProduction : p);
+                showToast('Production updated!');
+            } else {
+                workerProduction.push(newProduction);
+                showToast('Production saved!');
+            }
+            editingProductionId = null;
+            document.getElementById('cancel-prod-btn').style.display = 'none';
+            saveAll();
+            document.getElementById('worker-form').reset();
+            fillWorkerTable();
+        }
+        function fillWorkerTable() {
+            const tbody = document.getElementById('worker-tbody');
+            const search = document.getElementById('prod-search').value.toLowerCase();
+            const fromDate = document.getElementById('prod-filter-from').value;
+            const toDate = document.getElementById('prod-filter-to').value;
+            const filteredProduction = workerProduction
+                .filter(p => {
+                    const matchesSearch = p.workerName.toLowerCase().includes(search) || p.item.toLowerCase().includes(search);
+                    const matchesDate = (!fromDate || p.productionDate >= fromDate) && (!toDate || p.productionDate <= toDate);
+                    return matchesSearch && matchesDate;
+                })
+                .sort((a, b) => new Date(b.productionDate) - new Date(a.productionDate));
+            const rows = filteredProduction.map(p => `
+                <tr>
+                    <td class="py-2 px-3 border-b">${escapeHtml(p.workerName)}</td>
+                    <td class="py-2 px-3 border-b">${toYMD(p.productionDate)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(p.item)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(p.quantity)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editProduction('${p.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteProduction('${p.id}')">Del</button></td>
+                </tr>
+            `).join('');
+            tbody.innerHTML = rows || `<tr><td colspan="5" class="py-4 text-center text-gray-500">No production entries found.</td></tr>`;
+        }
+        function editProduction(id) {
+            const prodToEdit = workerProduction.find(p => p.id === Number(id));
+            if (!prodToEdit) { showToast('Production entry not found!'); return; }
+            document.getElementById('worker-name').value = prodToEdit.workerName;
+            document.getElementById('production-date').value = prodToEdit.productionDate;
+            document.getElementById('production-item').value = prodToEdit.item;
+            document.getElementById('production-quantity').value = prodToEdit.quantity;
+            editingProductionId = id;
+            document.getElementById('cancel-prod-btn').style.display = 'inline-block';
+            showToast('Editing production entry...');
+        }
+        function cancelEditProduction() {
+            editingProductionId = null;
+            document.getElementById('worker-form').reset();
+            document.getElementById('cancel-prod-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+        function deleteProduction(id) {
+            if (confirm('Are you sure you want to delete this production entry?')) {
+                workerProduction = workerProduction.filter(p => p.id !== Number(id));
+                saveAll();
+                showToast('Production entry deleted.');
+                fillWorkerTable();
+            }
+        }
+        // Market Estimator
+        function renderMarketEstimator() {
+            editingEstimatorId = null;
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Market Budget</h2>
+                <div class="table-wrap p-4 mb-4">
+                    <h3 class="font-semibold text-lg mb-3">Add/Edit Market Item</h3>
+                    <form id="market-form" class="space-y-3">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium">Item Name</label><input type="text" id="market-item-name" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Item Category</label><input type="text" id="market-item-category" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Quantity</label><input type="number" id="market-item-quantity" class="form-input" required></div>
+                            <div><label class="block text-sm font-medium">Price per unit (₹)</label><input type="number" id="market-item-price" class="form-input" required></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Item</button>
+                        <button type="button" class="btn small-btn ghost" onclick="cancelEditEstimator()" id="cancel-est-btn" style="display:none;">Cancel</button>
+                    </form>
+                </div>
+                <div class="table-wrap p-4">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
+                        <h3 class="text-xl font-semibold">Market Items List</h3>
+                        <input type="text" id="market-search" class="form-input w-full md:w-auto" placeholder="Search...">
+                    </div>
+                    <div class="table-scroll">
+                        <table class="w-full text-left">
+                            <thead><tr><th class="py-2 px-3 border-b">Item</th><th class="py-2 px-3 border-b">Category</th><th class="py-2 px-3 border-b">Quantity</th><th class="py-2 px-3 border-b">Price</th><th class="py-2 px-3 border-b">Total</th><th class="py-2 px-3 border-b">Actions</th></tr></thead>
+                            <tbody id="market-tbody"></tbody>
+                            <tfoot id="market-tfoot"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+            document.getElementById('market-form').addEventListener('submit', handleMarketSubmit);
+            document.getElementById('market-search').addEventListener('input', fillMarketTable);
+            fillMarketTable();
+        }
+        function handleMarketSubmit(e) {
+            e.preventDefault();
+            const newMarketItem = {
+                id: editingEstimatorId || uid(),
+                name: document.getElementById('market-item-name').value,
+                category: document.getElementById('market-item-category').value,
+                quantity: document.getElementById('market-item-quantity').value,
+                price: document.getElementById('market-item-price').value
+            };
+            if (editingEstimatorId) {
+                marketItems = marketItems.map(item => item.id === Number(editingEstimatorId) ? newMarketItem : item);
+                showToast('Market item updated!');
+            } else {
+                marketItems.push(newMarketItem);
+                showToast('Market item saved!');
+            }
+            editingEstimatorId = null;
+            document.getElementById('cancel-est-btn').style.display = 'none';
+            saveAll();
+            document.getElementById('market-form').reset();
+            fillMarketTable();
+        }
+        function fillMarketTable() {
+            const tbody = document.getElementById('market-tbody');
+            const search = document.getElementById('market-search').value.toLowerCase();
+            let totalBudget = 0;
+            const filteredItems = marketItems
+                .filter(item => item.name.toLowerCase().includes(search) || item.category.toLowerCase().includes(search));
+            
+            if (filteredItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-gray-500">No market items found.</td></tr>`;
+                document.getElementById('market-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="4">Grand Total</td><td class="py-2 px-3 border-t-2">₹0.00</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+                return;
+            }
+
+            const rows = filteredItems.map(item => {
+                const itemTotal = parseFloat(item.quantity || 0) * parseFloat(item.price || 0);
+                totalBudget += itemTotal;
+                return `<tr>
+                    <td class="py-2 px-3 border-b">${escapeHtml(item.name)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(item.category)}</td>
+                    <td class="py-2 px-3 border-b">${escapeHtml(item.quantity)}</td>
+                    <td class="py-2 px-3 border-b">₹${parseFloat(item.price || 0).toFixed(2)}</td>
+                    <td class="py-2 px-3 border-b">₹${itemTotal.toFixed(2)}</td>
+                    <td class="py-2 px-3 border-b"><button class="small-btn ghost" onclick="editEstimator('${item.id}')">Edit</button> <button class="small-btn ghost" onclick="deleteEstimator('${item.id}')">Del</button></td>
+                </tr>`;
+            }).join('');
+            tbody.innerHTML = rows;
+            document.getElementById('market-tfoot').innerHTML = `<tr class="font-bold"><td class="py-2 px-3 border-t-2" colspan="4">Grand Total</td><td class="py-2 px-3 border-t-2">₹${totalBudget.toFixed(2)}</td><td class="py-2 px-3 border-t-2"></td></tr>`;
+        }
+        function editEstimator(id) {
+            const itemToEdit = marketItems.find(item => item.id === Number(id));
+            if (!itemToEdit) { showToast('Market item not found!'); return; }
+            document.getElementById('market-item-name').value = itemToEdit.name;
+            document.getElementById('market-item-category').value = itemToEdit.category;
+            document.getElementById('market-item-quantity').value = itemToEdit.quantity;
+            document.getElementById('market-item-price').value = itemToEdit.price;
+            editingEstimatorId = id;
+            document.getElementById('cancel-est-btn').style.display = 'inline-block';
+            showToast('Editing market item...');
+        }
+        function cancelEditEstimator() {
+            editingEstimatorId = null;
+            document.getElementById('market-form').reset();
+            document.getElementById('cancel-est-btn').style.display = 'none';
+            showToast('Edit cancelled.');
+        }
+        function deleteEstimator(id) {
+            if (confirm('Are you sure you want to delete this market item?')) {
+                marketItems = marketItems.filter(item => item.id !== Number(id));
+                saveAll();
+                showToast('Market item deleted.');
+                fillMarketTable();
+            }
+        }
+        // Backup & Restore
+        function renderBackupRestore() {
+            const appContent = document.getElementById('app-content');
+            appContent.innerHTML = `
+                <h2 class="text-2xl font-bold mb-4">Backup & Restore</h2>
+                <div class="table-wrap p-4 mb-4">
+                    <h3 class="font-semibold text-lg mb-3">Backup Your Data</h3>
+                    <p class="text-gray-600 mb-3">Click the button below to download your data as a JSON file. Keep this file safe as a backup.</p>
+                    <button class="btn btn-primary" onclick="backupData()">Download Backup</button>
+                </div>
+                <div class="table-wrap p-4">
+                    <h3 class="font-semibold text-lg mb-3">Restore Data</h3>
+                    <p class="text-gray-600 mb-3">Upload a backup file to restore your data. <strong>Warning:</strong> This will overwrite all your current data!</p>
+                    <input type="file" id="restore-file-input" accept=".json" class="hidden" onchange="restoreData(event)">
+                    <button class="btn btn-primary" onclick="document.getElementById('restore-file-input').click()">Upload Backup</button>
+                </div>
+            `;
+        }
+        function backupData() {
+            const data = localStorage.getItem('ns_app_data');
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ns-app-backup-${todayYMD()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup downloaded successfully!');
+        }
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) { return; }
+            if (!file.name.endsWith('.json')) { showToast('Invalid file format. Please upload a JSON file.'); return; }
+            if (!confirm('Are you sure you want to restore data? This will overwrite all your current data.')) { return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    localStorage.setItem('ns_app_data', JSON.stringify(data));
+                    loadAll();
+                    showToast('Data restored successfully! Please refresh the page.');
+                    location.reload();
+                } catch (error) {
+                    showToast('Failed to restore data. Invalid file format.');
+                    console.error('Error restoring data:', error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Tab switching logic
+        const tabs = {
+            'dashboard': renderDashboard,
+            'orders': renderOrdersTable,
+            'new-order': renderNewOrderForm,
+            'alterations': renderAlterationsForm,
+            'payments': renderPayments,
+            'reminders': renderReminders,
+            'alerts': renderAlerts,
+            'ai-suggestions': renderAISuggestions,
+            'customer-profiles': renderCustomerProfiles,
+            'nap-book': renderNapBook,
+            'worker-manager': renderWorkerManager,
+            'market-estimator': renderMarketEstimator,
+            'backup-restore': renderBackupRestore,
+        };
+
+        let activeTab = 'dashboard';
+
+        document.getElementById('nav-header').addEventListener('click', (event) => {
+            const tab = event.target.closest('.nav-tab');
+            if (tab) {
+                const tabId = tab.dataset.tab;
+                if (tabId && tabs[tabId]) {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeTab = tabId;
+                    tabs[activeTab]();
+                }
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAll();
+            tabs[activeTab]();
+        });
+    </script>
+
+<script src="./script.js"></script><script></script><script src="./script.js"></script></body></html>
