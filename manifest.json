@@ -1,0 +1,9 @@
+{
+  "name": "Navrose Stitching Point",
+  "short_name": "NavroseStitch",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#1f2937"
+  // "icons": [ ... ]  // icons ko yahan skip kar sakte hain
+}

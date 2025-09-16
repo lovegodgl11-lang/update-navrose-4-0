@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><link rel="manifest" href="manifest.json"><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navrose Stitching Point</title>
+  <meta name="title" content="Navrose Stitching Point">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root { --bg: #f3f4f6; --text: #1f2937; }
+    html,body { height:100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      margin:0;
+      padding:2rem;
+    }
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+      overflow: hidden;
+      min-height: 85vh;
+      display: flex;
+    }
+    .nav-sidebar {
+      width: 250px;
+      background-color: #1f2937;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .nav-button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 0.75rem;
+      color: #d1d5db;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      border: none;
+      text-align: left;
+    }
+    .nav-button.active {
+      background-color: #374151;
+      color: white;
+      font-weight: 600;
+    }
+    .nav-button:hover:not(.active) {
+      background-color: #374151;
+      color: #e5e7eb;
+    }
+    .nav-button svg { margin-right: 0.75rem; min-width: 24px; min-height: 24px; }
+    .content-area {
+      flex-grow: 1;
+      padding: 2.5rem;
+      overflow-y: auto;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
+      transition: all 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background-color: white;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 900px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+    @keyframes fadeIn { from {opacity:0; transform: scale(0.98);} to {opacity:1; transform: scale(1);} }
+    .hidden-modal { display: none; }
+    .mini-ledger-table th, .mini-ledger-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #e5e7eb;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+    }
+    .mini-ledger-table thead th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      border-bottom: 2px solid #9ca3af;
+    }
+    .mini-ledger-summary td {
+      font-weight: 700;
+      background-color: #f3f4f6;
+      border-top: 2px solid #374151;
+      text-align: right;
+    }
+    .mini-ledger-scroll { max-height: 250px; overflow-y:auto; margin-top:1rem; border:1px solid #ddd; border-radius:0.5rem; }
+    /* small responsive */
+    @media (max-width: 900px) {
+      .container { flex-direction: column; }
+      .nav-sidebar { width: 100%; flex-direction: row; overflow-x:auto; gap: 0.25rem; padding: 1rem; }
+      .nav-button { flex: 1 0 auto; justify-content: center; }
+    }
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #111827; color: white; padding: 0.75rem 1rem; border-radius: 0.75rem; box-shadow: 0 6px 18px rgba(0,0,0,0.2); transition: opacity .25s ease; z-index:1200; }
+    #toast.hidden { opacity: 0; pointer-events: none; }
+    .search-result-item { cursor: pointer; }
+    .search-highlight { background: linear-gradient(90deg,#fff59d,#fffde7); padding:0.15rem 0.25rem; border-radius:4px; }
+  </style>
+
+
+  <div class="container" role="application" aria-label="Tailor shop management">
+    <nav class="nav-sidebar" role="navigation" aria-label="Main Navigation">
+      <h1 class="text-2xl font-bold text-white mb-6">Navrose Stitching Point</h1>
+      <button id="tab-dashboard" class="nav-button active" aria-pressed="true" role="tab" tabindex="0">Dashboard</button>
+      <button id="tab-order-entry" class="nav-button" aria-pressed="false" role="tab" tabindex="0">New Suit Orders</button>
+      <button id="tab-alterations" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Alterations &amp; Repairs</button>
+      <button id="tab-ledger" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Ledger</button>
+      <button id="tab-market-todo" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Market To-Do</button>
+      <button id="tab-reminders" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Reminders</button>
+      <button id="tab-customers" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Customer Profiles</button>
+      <button id="tab-backup-restore" class="nav-button" aria-pressed="false" role="tab" tabindex="0">Backup &amp; Restore</button>
+    </nav>
+
+    <main id="app-content" class="content-area" tabindex="0" role="main"></main>
+  </div>
+
+  <!-- Confirmation modal -->
+  <div id="confirmation-modal" class="modal hidden-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
+    <div class="modal-content text-center">
+      <h3 id="modal-title" class="text-xl font-bold mb-4">Confirm Action</h3>
+      <p id="modal-message" class="text-gray-700 mb-6">Are you sure?</p>
+      <div class="flex justify-center space-x-4">
+        <button id="confirm-yes" class="px-6 py-2 bg-red-500 text-white rounded-lg">Yes</button>
+        <button id="confirm-no" class="px-6 py-2 bg-gray-300 text-gray-800 rounded-lg">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit / Generic modal -->
+  <div id="edit-order-modal" class="modal hidden-modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-content text-left max-w-lg">
+      <h3 id="edit-modal-title" class="text-xl font-bold mb-4">Edit</h3>
+      <div id="edit-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Daily Report Modal -->
+  <div id="daily-report-modal" class="modal hidden-modal" role="dialog" aria-modal="true" aria-labelledby="daily-report-title">
+    <div class="modal-content">
+      <h3 id="daily-report-title" class="text-xl font-bold mb-4">Today's Work Summary</h3>
+      <div id="daily-report-body" class="space-y-4"></div>
+      <div class="flex justify-end gap-3 mt-4">
+        <button id="download-daily-report" class="px-4 py-2 bg-green-600 text-white rounded-lg">Download CSV</button>
+        <button id="close-daily-report" class="px-4 py-2 bg-gray-300 rounded-lg">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"><span id="toast-message"></span></div>
+
+  <script>
+    // In-memory data (persisted to localStorage)
+    let orders = [];
+    let marketTodos = [];
+    let reminders = [];
+    let customerData = [];
+
+    // UTILITIES
+    function showToast(message, ms = 3000) {
+      const t = document.getElementById('toast');
+      const m = document.getElementById('toast-message');
+      m.textContent = message;
+      t.classList.remove('hidden');
+      t.style.opacity = '1';
+      clearTimeout(t._hideTimeout);
+      t._hideTimeout = setTimeout(() => {
+        t.style.opacity = '0';
+        t._hideTimeout2 = setTimeout(()=> t.classList.add('hidden'), 250);
+      }, ms);
+    }
+
+    // Confirmation modal
+    let confirmationCallback = null;
+    document.getElementById('confirm-yes').addEventListener('click', ()=>{
+      if (confirmationCallback) confirmationCallback(true);
+      confirmationCallback = null;
+      document.getElementById('confirmation-modal').classList.add('hidden-modal');
+    });
+    document.getElementById('confirm-no').addEventListener('click', ()=>{
+      if (confirmationCallback) confirmationCallback(false);
+      confirmationCallback = null;
+      document.getElementById('confirmation-modal').classList.add('hidden-modal');
+    });
+    function showConfirmation(message, callback) {
+      document.getElementById('modal-message').textContent = message;
+      confirmationCallback = callback;
+      document.getElementById('confirmation-modal').classList.remove('hidden-modal');
+    }
+
+    // Persistence
+    function saveData() {
+      localStorage.setItem('tailorOrders', JSON.stringify(orders));
+      localStorage.setItem('tailorMarketTodos', JSON.stringify(marketTodos));
+      localStorage.setItem('tailorReminders', JSON.stringify(reminders));
+      localStorage.setItem('tailorCustomerData', JSON.stringify(customerData));
+    }
+    function loadData() {
+      orders = JSON.parse(localStorage.getItem('tailorOrders')) || [];
+      marketTodos = JSON.parse(localStorage.getItem('tailorMarketTodos')) || [];
+      reminders = JSON.parse(localStorage.getItem('tailorReminders')) || [];
+      customerData = JSON.parse(localStorage.getItem('tailorCustomerData')) || [];
+
+      // Normalize payments & receivedPayment; keep any existing completedDate
+      orders.forEach(o => {
+        if (!Array.isArray(o.payments)) o.payments = [];
+        if (o.payments.length === 0 && typeof o.receivedPayment === 'number' && o.receivedPayment > 0) {
+          // create synthetic payment for backward compatibility
+          const dt = o.bookingDate || new Date().toISOString();
+          o.payments = [{ amount: o.receivedPayment, date: dt }];
+        }
+        o.receivedPayment = o.payments.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+        let totalCharges = 0;
+        if (o.type === 'stitching') totalCharges = o.items ? o.items.reduce((s, i) => s + (parseFloat(i.charges) || 0), 0) : 0;
+        else totalCharges = parseFloat(o.charges) || 0;
+        o.paymentReceived = (o.receivedPayment >= totalCharges);
+      });
+    }
+
+    // NAV & tab routing
+    const tabs = {
+      dashboard: renderDashboard,
+      "order-entry": renderOrderEntry,
+      alterations: renderAlterations,
+      ledger: renderLedger,
+      "market-todo": renderMarketTodo,
+      reminders: renderReminders,
+      customers: renderCustomerProfiles,
+      "backup-restore": renderBackupRestore,
+    };
+
+    function setActiveTab(id) {
+      document.querySelectorAll('.nav-button').forEach(btn=>{
+        const bid = btn.id.replace('tab-', '');
+        if (bid === id) {
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        }
+      });
+    }
+
+    document.querySelectorAll('.nav-button').forEach(btn=>{
+      btn.addEventListener('click', () => {
+        const tab = btn.id.replace('tab-', '');
+        setActiveTab(tab);
+        const fn = tabs[tab];
+        if (typeof fn === 'function') fn();
+      });
+    });
+
+    // Helpers
+    function formatDateLocal(isoDate) {
+      if(!isoDate) return 'N/A';
+      const d = new Date(isoDate);
+      if (isNaN(d)) return isoDate;
+      return d.toLocaleDateString();
+    }
+
+    function getMeasurementsFormHtml(measurements = {}) {
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Chest (C)</label>
+            <input type="number" name="chest" class="mt-1 form-input" value="${measurements.chest || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Waist (W)</label>
+            <input type="number" name="waist" class="mt-1 form-input" value="${measurements.waist || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Pate / Thigh (T)</label>
+            <input type="number" name="pate" class="mt-1 form-input" value="${measurements.pate || measurements.thigh || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Hips (H)</label>
+            <input type="number" name="hips" class="mt-1 form-input" value="${measurements.hips || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Sleeve Length (L)</label>
+            <input type="number" name="sleeveLength" class="mt-1 form-input" value="${measurements.sleeveLength || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Sleeve Mouth (M)</label>
+            <input type="number" name="sleeveMouth" class="mt-1 form-input" value="${measurements.sleeveMouth || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Neck Front (F)</label>
+            <input type="number" name="neckFront" class="mt-1 form-input" value="${measurements.neckFront || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Neck Back (B)</label>
+            <input type="number" name="neckBack" class="mt-1 form-input" value="${measurements.neckBack || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Bottom Length (L)</label>
+            <input type="number" name="bottomSalwarLength" class="mt-1 form-input" value="${measurements.bottomSalwarLength || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Bottom Mouth (M)</label>
+            <input type="number" name="bottomSalwarMouth" class="mt-1 form-input" value="${measurements.bottomSalwarMouth || ''}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Bottom Waist (W)</label>
+            <input type="number" name="bottomSalwarWaist" class="mt-1 form-input" value="${measurements.bottomSalwarWaist || ''}">
+          </div>
+        </div>
+      `;
+    }
+
+    // Utility: is same day (local)
+    function isSameLocalDay(aIso, bIso) {
+      if (!aIso || !bIso) return false;
+      const a = new Date(aIso);
+      const b = new Date(bIso);
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+
+    // RECEIVE PAYMENT (stores payments with timestamps)
+    function receivePayment(orderId) {
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) { showToast('Order not found.'); return; }
+      const order = orders[idx];
+
+      let totalCharges = 0;
+      if (order.type === 'stitching') {
+        totalCharges = order.items ? order.items.reduce((s,i)=>s + (parseFloat(i.charges) || 0), 0) : 0;
+      } else {
+        totalCharges = parseFloat(order.charges) || 0;
+      }
+      if (!Array.isArray(order.payments)) order.payments = [];
+      const received = order.payments.reduce((s,p)=> s + (parseFloat(p.amount)||0), 0);
+      const balance = Math.max(0, totalCharges - received);
+      if (balance <= 0) { showToast('No remaining balance to receive.'); return; }
+      const inp = prompt(`Total charges: ₹${totalCharges.toFixed(2)}\nReceived so far: ₹${received.toFixed(2)}\nEnter payment amount (max ₹${balance.toFixed(2)}):`);
+      if (inp === null) return;
+      const val = parseFloat(inp);
+      if (isNaN(val) || val <= 0 || val > balance) { showToast('Invalid payment amount.'); return; }
+      const paymentRecord = { amount: val, date: new Date().toISOString() };
+      order.payments.push(paymentRecord);
+      order.receivedPayment = order.payments.reduce((s,p)=> s + (parseFloat(p.amount)||0), 0);
+      order.paymentReceived = (order.receivedPayment >= totalCharges);
+      saveData();
+      showToast(`Received payment ₹${val.toFixed(2)} successfully.`);
+      const active = document.querySelector('.nav-button.active');
+      if (active) {
+        const t = active.id.replace('tab-', '');
+        if (tabs[t]) tabs[t]();
+      }
+    }
+
+    // ORDERS TABLE used by dashboard & ledger
+    function renderOrdersTable(filter) {
+      let filtered = orders;
+      let ttitle = 'All Orders';
+      if (filter === 'completed') {
+        filtered = orders.filter(o => o.status === 'Completed');
+        ttitle = 'Completed Orders';
+      } else if (filter === 'pending') {
+        filtered = orders.filter(o => o.status === 'Pending');
+        ttitle = 'Pending Orders';
+      }
+      let html = `
+        <h2 class="text-2xl font-bold mb-6">${ttitle}</h2>
+        <button onclick="renderDashboard()" class="mb-4 text-indigo-600 hover:underline">&#8592; Back to Dashboard</button>
+        <div class="overflow-x-auto bg-white p-6 rounded-xl shadow-sm">
+          <table class="min-w-full divide-y divide-gray-200" role="table" aria-label="${ttitle}">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items / Description</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Charges</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pickup</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+      `;
+      html += filtered.map(order => {
+        const totalCharges = order.type === 'stitching' ? (order.items ? order.items.reduce((s,i)=>s + (parseFloat(i.charges)||0), 0) : 0) : (parseFloat(order.charges)||0);
+        const received = order.receivedPayment || 0;
+        const balance = Math.max(0, totalCharges - received);
+        const itemsList = order.type === 'stitching' ? (order.items ? order.items.map(i=>i.item || '-').join(', ') : '-') : (order.description || '-');
+        const pickupDate = order.type === 'stitching' ? (order.items && order.items.length > 0 ? order.items[0].pickupDate : 'N/A') : (order.pickupDate || 'N/A');
+        const statusText = order.status || 'Pending';
+        const statusClass = statusText === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+        const paymentClass = order.paymentReceived ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800';
+        const paymentButtonHtml = balance > 0 ? `<button onclick="receivePayment(${order.id})" class="text-blue-600 hover:text-blue-900 mx-1 underline">Receive Payment</button>` : '';
+        const toggleButton = statusText === 'Pending' ? `<button onclick="toggleStatus(${order.id})" class="text-green-600 hover:text-green-900 mx-1">Mark Complete</button>` : `<button onclick="toggleStatus(${order.id})" class="text-blue-600 hover:text-blue-900 mx-1">Mark as Pending</button>`;
+        return `
+          <tr>
+            <td class="px-6 py-4">${order.orderNumber}</td>
+            <td class="px-6 py-4">${order.customerName}</td>
+            <td class="px-6 py-4">${itemsList}</td>
+            <td class="px-6 py-4">₹${totalCharges.toFixed(2)}</td>
+            <td class="px-6 py-4">₹${received.toFixed(2)}</td>
+            <td class="px-6 py-4">${pickupDate}</td>
+            <td class="px-6 py-4"><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td class="px-6 py-4"><span class="status-badge ${paymentClass}">${order.paymentReceived ? 'Received' : 'Pending'}</span></td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <button onclick="editOrder(${order.id})" class="text-indigo-600 hover:text-indigo-900 mx-1">Edit</button>
+              <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900 mx-1">Delete</button>
+              ${paymentButtonHtml}
+              ${toggleButton}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      html += `</tbody></table></div>`;
+      document.getElementById('app-content').innerHTML = html;
+    }
+
+    // DASHBOARD (updated: adds Today Income, global search, report controls)
+    function renderDashboard() {
+      const completed = orders.filter(o => o.status === 'Completed').length;
+      const pending = orders.filter(o => o.status === 'Pending').length;
+      const total = orders.length;
+
+      const now = new Date();
+      const startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+      const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      const weeklyIncome = orders.reduce((sum,o) => {
+        const dt = new Date(o.bookingDate);
+        if (dt >= startWeek && (o.receivedPayment || 0) > 0) return sum + (o.receivedPayment || 0);
+        return sum;
+      }, 0);
+      const monthlyIncome = orders.reduce((sum,o) => {
+        const dt = new Date(o.bookingDate);
+        if (dt >= startMonth && (o.receivedPayment || 0) > 0) return sum + (o.receivedPayment || 0);
+        return sum;
+      }, 0);
+
+      const todayIso = new Date().toISOString();
+      const todayIncome = orders.reduce((sum, o) => {
+        if (!Array.isArray(o.payments)) return sum;
+        const paymentsToday = o.payments.filter(p => isSameLocalDay(p.date, todayIso));
+        return sum + paymentsToday.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+      }, 0);
+
+      document.getElementById('app-content').innerHTML = `
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-2xl font-bold">Dashboard</h2>
+            <p class="text-sm text-gray-500">Overview & quick actions</p>
+          </div>
+          <div class="flex gap-2 items-center">
+            <input id="global-search-input" type="search" placeholder="Search orders, customers, todos, reminders..." class="form-input" style="min-width:360px">
+            <button id="clear-search" class="px-3 py-2 bg-gray-200 rounded">Clear</button>
+            <button id="generate-report-btn" class="px-3 py-2 bg-indigo-600 text-white rounded">Generate Today's Report</button>
+          </div>
+        </div>
+
+        <div id="search-results-container" class="mb-6"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <a href="#" onclick="renderOrdersTable('all');return false;" class="bg-indigo-100 p-6 rounded-xl shadow-sm text-center cursor-pointer hover:bg-indigo-200 transition-colors" role="link" tabindex="0">
+            <h3 class="text-lg font-semibold text-indigo-700">Total Orders</h3>
+            <p class="text-3xl font-bold text-indigo-800 mt-2">${total}</p>
+          </a>
+          <a href="#" onclick="renderOrdersTable('completed');return false;" class="bg-green-100 p-6 rounded-xl shadow-sm text-center cursor-pointer hover:bg-green-200 transition-colors">
+            <h3 class="text-lg font-semibold text-green-700">Completed Orders</h3>
+            <p class="text-3xl font-bold text-green-800 mt-2">${completed}</p>
+          </a>
+          <a href="#" onclick="renderOrdersTable('pending');return false;" class="bg-yellow-100 p-6 rounded-xl shadow-sm text-center cursor-pointer hover:bg-yellow-200 transition-colors">
+            <h3 class="text-lg font-semibold text-yellow-700">Pending Orders</h3>
+            <p class="text-3xl font-bold text-yellow-800 mt-2">${pending}</p>
+          </a>
+          <div class="bg-blue-50 p-6 rounded-xl shadow-sm text-center">
+            <h3 class="text-lg font-semibold text-blue-700">Today's Income</h3>
+            <p class="text-3xl font-bold text-blue-800 mt-2">₹${todayIncome.toFixed(2)}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-8">
+          <div class="bg-blue-100 p-6 rounded-xl shadow-sm text-center">
+            <h3 class="text-lg font-semibold text-blue-700">Weekly Income</h3>
+            <p class="text-4xl font-bold text-blue-800 mt-2">₹${weeklyIncome.toFixed(2)}</p>
+          </div>
+          <div class="bg-purple-100 p-6 rounded-xl shadow-sm text-center">
+            <h3 class="text-lg font-semibold text-purple-700">Monthly Income</h3>
+            <p class="text-4xl font-bold text-purple-800 mt-2">₹${monthlyIncome.toFixed(2)}</p>
+          </div>
+        </div>
+      `;
+
+      // Search handlers (global)
+      const searchInput = document.getElementById('global-search-input');
+      const resultsContainer = document.getElementById('search-results-container');
+      const clearBtn = document.getElementById('clear-search');
+      const generateBtn = document.getElementById('generate-report-btn');
+
+      let debounceTimer;
+      searchInput.addEventListener('input', (e) => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          const q = searchInput.value.trim();
+          if (!q) {
+            resultsContainer.innerHTML = '';
+            return;
+          }
+          const res = globalSearch(q);
+          resultsContainer.innerHTML = renderSearchResultsHtml(res, q);
+          attachSearchResultHandlers();
+        }, 250);
+      });
+
+      clearBtn.addEventListener('click', () => { searchInput.value = ''; resultsContainer.innerHTML = ''; searchInput.focus(); });
+
+      generateBtn.addEventListener('click', () => {
+        showDailyReport(true);
+      });
+
+      // if user presses Enter on search => jump to first result
+      searchInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          const first = resultsContainer.querySelector('.search-result-item');
+          if (first) first.click();
+        }
+      });
+    }
+
+    // GLOBAL SEARCH
+    function globalSearch(query) {
+      const q = query.toLowerCase();
+      const orderMatches = orders.map(o => {
+        const itemsText = o.type === 'stitching' ? (o.items ? o.items.map(i => i.item).join(' ') : '') : (o.description || '');
+        const hay = `${o.orderNumber || ''} ${o.customerName || ''} ${o.customerMobile || ''} ${itemsText} ${o.description || ''}`.toLowerCase();
+        if (hay.includes(q)) return o;
+        return null;
+      }).filter(Boolean);
+
+      const customerMatches = customerData.filter(c => {
+        const hay = `${c.name || ''} ${c.mobile || ''} ${c.address || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const todoMatches = marketTodos.filter(t => (t.item || '').toLowerCase().includes(q));
+      const reminderMatches = reminders.filter(r => (r.text || '').toLowerCase().includes(q));
+
+      return { orders: orderMatches, customers: customerMatches, todos: todoMatches, reminders: reminderMatches };
+    }
+
+    function renderSearchResultsHtml(results, q) {
+      let html = `<div class="bg-white p-4 rounded-xl shadow-sm mb-4">`;
+      if ((results.orders.length + results.customers.length + results.todos.length + results.reminders.length) === 0) {
+        html += `<p class="text-gray-500">No results found for "<span class="search-highlight">${escapeHtml(q)}</span>"</p></div>`;
+        return html;
+      }
+      if (results.orders.length) {
+        html += `<div class="mb-3"><h4 class="font-semibold">Orders (${results.orders.length})</h4><div class="space-y-2 mt-2">`;
+        results.orders.slice(0, 8).forEach(o => {
+          const items = o.type === 'stitching' ? (o.items ? o.items.map(i => i.item).join(', ') : '') : (o.description || '');
+          html += `<div class="p-2 border rounded search-result-item" data-type="order" data-id="${o.id}"><strong>${escapeHtml(o.orderNumber)}</strong> — ${escapeHtml(o.customerName)} (${escapeHtml(o.customerMobile||'')})<div class="text-sm text-gray-600">${escapeHtml(items)}</div></div>`;
+        });
+        html += `</div></div>`;
+      }
+      if (results.customers.length) {
+        html += `<div class="mb-3"><h4 class="font-semibold">Customers (${results.customers.length})</h4><div class="space-y-2 mt-2">`;
+        results.customers.slice(0,8).forEach(c => {
+          html += `<div class="p-2 border rounded search-result-item" data-type="customer" data-id="${c.id}"><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(c.mobile||'')}</div>`;
+        });
+        html += `</div></div>`;
+      }
+      if (results.todos.length) {
+        html += `<div class="mb-3"><h4 class="font-semibold">Market To-Do (${results.todos.length})</h4><div class="space-y-2 mt-2">`;
+        results.todos.slice(0,8).forEach(t => {
+          html += `<div class="p-2 border rounded search-result-item" data-type="todo" data-id="${t.id}">${escapeHtml(t.item)}</div>`;
+        });
+        html += `</div></div>`;
+      }
+      if (results.reminders.length) {
+        html += `<div class="mb-3"><h4 class="font-semibold">Reminders (${results.reminders.length})</h4><div class="space-y-2 mt-2">`;
+        results.reminders.slice(0,8).forEach(r => {
+          html += `<div class="p-2 border rounded search-result-item" data-type="reminder" data-id="${r.id}">${escapeHtml(r.text)} ${r.date ? '<span class="text-xs text-gray-500">('+escapeHtml(r.date)+')</span>' : ''}</div>`;
+        });
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function attachSearchResultHandlers() {
+      document.querySelectorAll('.search-result-item').forEach(node => {
+        node.onclick = () => {
+          const t = node.dataset.type;
+          const id = Number(node.dataset.id);
+          if (t === 'order') {
+            // open edit modal for order
+            editOrder(id);
+          } else if (t === 'customer') {
+            // open customer edit modal
+            editCustomer(id);
+          } else if (t === 'todo') {
+            setActiveTab('market-todo');
+            renderMarketTodo();
+            // highlight item if possible
+            setTimeout(()=> {
+              const el = document.querySelector(`#app-content .bg-gray-50 .text:contains`); // no-op safe
+            }, 100);
+          } else if (t === 'reminder') {
+            setActiveTab('reminders');
+            renderReminders();
+          }
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+
+    // Orders and customer management functions continue with small updates for completedDate handling
+
+    // EDIT ORDER modal
+    function editOrder(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) { showToast('Order not found.'); return; }
+      const modal = document.getElementById('edit-order-modal');
+      const body = document.getElementById('edit-modal-body');
+      modal.classList.remove('hidden-modal');
+      document.getElementById('edit-modal-title').textContent = 'Edit Order';
+
+      let formHtml = `
+        <form id="edit-form" class="space-y-4" novalidate>
+          <input type="hidden" id="edit-order-id" value="${order.id}">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Customer Name</label>
+            <input type="text" id="edit-customer-name" class="form-input" value="${order.customerName || ''}" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+            <input type="tel" id="edit-customer-mobile" class="form-input" value="${order.customerMobile || ''}" required>
+          </div>
+      `;
+
+      if (order.type === 'stitching') {
+        formHtml += `<h4 class="font-semibold mt-4">Items</h4><div id="edit-items-list" class="space-y-3">`;
+        (order.items || []).forEach((item, idx) => {
+          formHtml += `
+            <div class="bg-gray-50 p-3 rounded-lg border border-gray-200">
+              <label class="block text-xs text-gray-600">Item Name</label>
+              <input type="text" name="item-name" class="form-input mb-2" value="${item.item || ''}">
+              <label class="block text-xs text-gray-600">Charges (₹)</label>
+              <input type="number" name="charges" class="form-input mb-2" value="${item.charges || 0}" step="0.01" min="0">
+              <label class="block text-xs text-gray-600">Pickup Date</label>
+              <input type="date" name="pickupDate" class="form-input mb-2" value="${item.pickupDate || ''}">
+              <label class="block text-xs text-gray-600">Notes</label>
+              <textarea name="notes" class="form-textarea mb-2">${item.notes || ''}</textarea>
+              <div class="mt-2">
+                ${getMeasurementsFormHtml(item.measurements || {})}
+              </div>
+            </div>
+          `;
+        });
+        formHtml += `</div>`;
+      } else {
+        formHtml += `
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Service Description</label>
+            <textarea id="edit-description" class="form-textarea">${order.description || ''}</textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Charges (₹)</label>
+            <input type="number" id="edit-charges" class="form-input" value="${order.charges || 0}" step="0.01" min="0">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Pickup Date</label>
+            <input type="date" id="edit-pickup-date" class="form-input" value="${order.pickupDate || ''}">
+          </div>
+        `;
+      }
+
+      formHtml += `
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Status</label>
+          <select id="edit-status" class="form-select">
+            <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+            <option value="Completed" ${order.status === 'Completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-3 mt-4">
+          <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save Changes</button>
+          <button type="button" id="edit-cancel" class="px-4 py-2 bg-gray-300 rounded-lg">Cancel</button>
+        </div>
+        </form>
+      `;
+      body.innerHTML = formHtml;
+
+      body.querySelector('#edit-cancel').addEventListener('click', ()=>{
+        modal.classList.add('hidden-modal');
+      });
+
+      body.querySelector('#edit-form').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const id = Number(document.getElementById('edit-order-id').value);
+        const idx = orders.findIndex(o => o.id === id);
+        if (idx === -1) { showToast('Order not found.'); return; }
+        const updated = { ...orders[idx] };
+        const prevStatus = updated.status;
+        updated.customerName = document.getElementById('edit-customer-name').value.trim();
+        updated.customerMobile = document.getElementById('edit-customer-mobile').value.trim();
+        if (!updated.customerName || !updated.customerMobile) { showToast('Customer name and mobile are required.'); return; }
+
+        if (updated.type === 'stitching') {
+          const newItems = [];
+          document.querySelectorAll('#edit-items-list > div').forEach(itemDiv => {
+            const measurements = {};
+            itemDiv.querySelectorAll('input[type="number"]').forEach(inp => {
+              if (inp.name) measurements[inp.name] = inp.value;
+            });
+            newItems.push({
+              item: itemDiv.querySelector('[name="item-name"]').value.trim(),
+              charges: parseFloat(itemDiv.querySelector('[name="charges"]').value) || 0,
+              pickupDate: itemDiv.querySelector('[name="pickupDate"]').value,
+              notes: itemDiv.querySelector('[name="notes"]').value.trim(),
+              measurements
+            });
+          });
+          updated.items = newItems;
+        } else {
+          updated.description = document.getElementById('edit-description').value.trim();
+          updated.charges = parseFloat(document.getElementById('edit-charges').value) || 0;
+          updated.pickupDate = document.getElementById('edit-pickup-date').value;
+        }
+        updated.status = document.getElementById('edit-status').value;
+        // set completedDate if newly completed
+        if (prevStatus !== 'Completed' && updated.status === 'Completed') {
+          updated.completedDate = new Date().toISOString();
+        } else if (updated.status !== 'Completed') {
+          delete updated.completedDate;
+        }
+        // Recalculate paymentReceived from payments array
+        if (!Array.isArray(updated.payments)) updated.payments = [];
+        updated.receivedPayment = updated.payments.reduce((s,p)=> s + (parseFloat(p.amount)||0), 0);
+        let totalCharges = 0;
+        if (updated.type === 'stitching') {
+          totalCharges = updated.items ? updated.items.reduce((s,i)=> s + (parseFloat(i.charges)||0), 0) : 0;
+        } else totalCharges = parseFloat(updated.charges) || 0;
+        updated.paymentReceived = (updated.receivedPayment || 0) >= totalCharges;
+
+        orders[idx] = updated;
+        saveData();
+        showToast('Order updated successfully!');
+        modal.classList.add('hidden-modal');
+        const active = document.querySelector('.nav-button.active');
+        if (active) {
+          const t = active.id.replace('tab-', '');
+          if (tabs[t]) tabs[t]();
+        } else renderLedger();
+      });
+    }
+
+    // DELETE ORDER
+    function deleteOrder(orderId) {
+      showConfirmation('Are you sure you want to delete this order? This action cannot be undone.', confirmed=>{
+        if (!confirmed) return;
+        orders = orders.filter(o => o.id !== orderId);
+        saveData();
+        showToast('Order deleted successfully.');
+        const active = document.querySelector('.nav-button.active');
+        if (active) {
+          const t = active.id.replace('tab-', '');
+          if (tabs[t]) tabs[t]();
+        } else renderLedger();
+      });
+    }
+
+    // TOGGLE STATUS (records completedDate)
+    function toggleStatus(orderId) {
+      const idx = orders.findIndex(o => o.id === orderId);
+      if (idx === -1) { showToast('Order not found.'); return; }
+      const o = orders[idx];
+      if (o.status === 'Pending') {
+        o.status = 'Completed';
+        o.completedDate = new Date().toISOString();
+      } else {
+        o.status = 'Pending';
+        delete o.completedDate;
+      }
+      saveData();
+      showToast('Order status updated.');
+      const active = document.querySelector('.nav-button.active');
+      if (active) {
+        const t = active.id.replace('tab-', '');
+        if (tabs[t]) tabs[t]();
+      }
+      renderDashboard();
+    }
+
+    // CUSTOMER PROFILES
+    function renderCustomerProfiles() {
+      const html = `
+        <h2 class="text-2xl font-bold mb-6">Customer Profiles</h2>
+        <div class="flex justify-between items-center mb-4">
+          <input type="text" id="customer-profile-search" class="form-input flex-grow mr-2" placeholder="Search by name or mobile number..." aria-label="Search Customers">
+          <button id="add-customer-btn" class="bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg">+ Add New</button>
+        </div>
+        <div id="customer-list" class="space-y-4" role="list"></div>
+      `;
+      document.getElementById('app-content').innerHTML = html;
+      document.getElementById('add-customer-btn').addEventListener('click', addNewCustomer);
+      const searchInput = document.getElementById('customer-profile-search');
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.toLowerCase();
+        const filtered = customerData.filter(c => (c.name || '').toLowerCase().includes(q) || (c.mobile || '').includes(q));
+        displayCustomers(filtered);
+      });
+      displayCustomers(customerData);
+    }
+
+    function displayCustomers(customers) {
+      const list = document.getElementById('customer-list');
+      if (!list) return;
+      if (!customers || customers.length === 0) {
+        list.innerHTML = `<p class="text-center text-gray-500">No customers found.</p>`;
+        return;
+      }
+      list.innerHTML = customers.map(customer=>{
+        const custOrders = orders.filter(o => o.customerMobile === customer.mobile);
+        let totalCharges = 0, totalReceived = 0;
+        custOrders.forEach(o=>{
+          const charges = o.type === 'stitching' ? (o.items ? o.items.reduce((s,i)=> s + (parseFloat(i.charges)||0), 0) : 0) : (parseFloat(o.charges)||0);
+          totalCharges += charges;
+          totalReceived += (o.receivedPayment || 0);
+        });
+        const balance = Math.max(0, totalCharges - totalReceived);
+        const ledgerRows = custOrders.sort((a,b)=> b.id - a.id).map(o=>{
+          const charges = o.type === 'stitching' ? (o.items ? o.items.reduce((s,i)=> s + (parseFloat(i.charges)||0),0) : 0) : (parseFloat(o.charges)||0);
+          const received = o.receivedPayment || 0;
+          const bal = Math.max(0, charges - received);
+          return `
+            <tr>
+              <td>${o.orderNumber}</td>
+              <td>${formatDateLocal(o.bookingDate)}</td>
+              <td>₹${charges.toFixed(2)}</td>
+              <td>₹${received.toFixed(2)}</td>
+              <td>₹${bal.toFixed(2)}</td>
+              <td><span class="status-badge ${o.status==='Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${o.status}</span></td>
+              <td>${bal > 0 ? `<button onclick="receivePayment(${o.id})" class="text-blue-600 hover:text-blue-900 underline text-sm">Receive Payment</button>` : ''}</td>
+            </tr>
+          `;
+        }).join('');
+        return `
+          <div class="bg-white p-6 rounded-xl shadow-sm" role="listitem">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-xl font-bold">${customer.name}</h3>
+              <div class="flex space-x-2">
+                <button onclick="editCustomer(${customer.id})" class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
+                <button onclick="deleteCustomer(${customer.id})" class="text-red-600 hover:text-red-900 text-sm">Delete</button>
+              </div>
+            </div>
+            <p class="text-gray-700"><strong>Mobile:</strong> ${customer.mobile}</p>
+            <p class="text-gray-700"><strong>Address:</strong> ${customer.address || 'N/A'}</p>
+            <div class="mt-4">
+              <h4 class="font-semibold text-gray-800">Measurements:</h4>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm mt-2">
+                ${Object.entries(customer.measurements || {}).map(([k,v])=>`<p><strong class="text-gray-600">${k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase())}:</strong> ${v || '-'}</p>`).join('')}
+              </div>
+            </div>
+            <div class="mt-6">
+              <h4 class="font-semibold text-gray-900 mb-2">Mini Ledger</h4>
+              <div class="mini-ledger-scroll">
+                <table class="mini-ledger-table w-full text-sm border-collapse" role="table" aria-label="Order ledger for ${customer.name}">
+                  <thead>
+                    <tr><th>Order ID</th><th>Booking Date</th><th>Charges</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr>
+                  </thead>
+                  <tbody>
+                    ${ledgerRows || `<tr><td colspan="7" class="text-center text-gray-500 py-4">No orders found.</td></tr>`}
+                  </tbody>
+                  <tfoot class="mini-ledger-summary">
+                    <tr>
+                      <td colspan="2">Totals</td>
+                      <td>₹${totalCharges.toFixed(2)}</td>
+                      <td>₹${totalReceived.toFixed(2)}</td>
+                      <td>₹${balance.toFixed(2)}</td>
+                      <td colspan="2"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ADD / EDIT / DELETE CUSTOMER
+    function addNewCustomer() {
+      openCustomerModal({ mode: 'add' });
+    }
+
+    function editCustomer(customerId) {
+      const customer = customerData.find(c => c.id === customerId);
+      if (!customer) { showToast('Customer not found.'); return; }
+      openCustomerModal({ mode: 'edit', customer });
+    }
+
+    function openCustomerModal({ mode = 'add', customer = null }) {
+      const modal = document.getElementById('edit-order-modal');
+      const body = document.getElementById('edit-modal-body');
+      modal.classList.remove('hidden-modal');
+      document.getElementById('edit-modal-title').textContent = mode === 'add' ? 'Add New Customer' : `Edit Customer: ${customer.name}`;
+
+      const measurements = (customer && customer.measurements) ? customer.measurements : {};
+      body.innerHTML = `
+        <form id="customer-form" class="space-y-4" novalidate>
+          ${ mode === 'edit' ? `<input type="hidden" id="customer-id" value="${customer.id}">` : '' }
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Name</label>
+            <input type="text" id="customer-name" class="form-input" value="${customer ? customer.name : ''}" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+            <input type="tel" id="customer-mobile" class="form-input" value="${customer ? customer.mobile : ''}" required pattern="[0-9 +()-]{5,15}">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Address</label>
+            <input type="text" id="customer-address" class="form-input" value="${customer ? (customer.address || '') : ''}">
+          </div>
+          <h4 class="font-semibold mt-4">Measurements</h4>
+          ${getMeasurementsFormHtml(measurements)}
+          <div class="flex justify-end gap-3 mt-4">
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">${ mode === 'add' ? 'Save Customer' : 'Save Changes' }</button>
+            <button type="button" id="customer-cancel" class="px-4 py-2 bg-gray-300 rounded-lg">Cancel</button>
+          </div>
+        </form>
+      `;
+
+      body.querySelector('#customer-cancel').addEventListener('click', ()=> modal.classList.add('hidden-modal'));
+
+      body.querySelector('#customer-form').addEventListener('submit', e=>{
+        e.preventDefault();
+        const name = document.getElementById('customer-name').value.trim();
+        const mobile = document.getElementById('customer-mobile').value.trim();
+        if (!name || !mobile) { showToast('Please fill name and mobile number.'); return; }
+        const address = document.getElementById('customer-address').value.trim();
+        const measurementsObj = {};
+        body.querySelectorAll('input[type="number"]').forEach(inp => { if (inp.name) measurementsObj[inp.name] = inp.value; });
+
+        if (mode === 'add') {
+          const newCustomer = { id: Date.now(), name, mobile, address, measurements: measurementsObj };
+          customerData.push(newCustomer);
+          saveData();
+          showToast('New customer added successfully!');
+          modal.classList.add('hidden-modal');
+          renderCustomerProfiles();
+        } else {
+          const id = Number(document.getElementById('customer-id').value);
+          const idx = customerData.findIndex(c => c.id === id);
+          if (idx === -1) { showToast('Customer not found.'); return; }
+          customerData[idx] = { ...customerData[idx], name, mobile, address, measurements: measurementsObj };
+          saveData();
+          showToast('Customer profile updated successfully!');
+          modal.classList.add('hidden-modal');
+          renderCustomerProfiles();
+        }
+      });
+    }
+
+    function deleteCustomer(customerId) {
+      showConfirmation('Are you sure you want to delete this customer profile? This action cannot be undone.', confirmed=>{
+        if (!confirmed) return;
+        const toRemove = customerData.find(c => c.id === customerId);
+        if (!toRemove) { showToast('Customer not found.'); return; }
+        // Remove customer
+        customerData = customerData.filter(c => c.id !== customerId);
+        // Remove orders associated with that mobile
+        orders = orders.filter(o => o.customerMobile !== toRemove.mobile);
+        saveData();
+        showToast('Customer profile deleted successfully.');
+        renderCustomerProfiles();
+      });
+    }
+
+    // MARKET TODO
+    function renderMarketTodo() {
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">Market To-Do List</h2>
+        <form id="market-todo-form" class="flex gap-2 mb-6" aria-label="Add To-Do Item">
+          <input type="text" id="todo-item" class="form-input flex-grow" placeholder="Enter item to buy..." required>
+          <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Add</button>
+        </form>
+        <div id="todo-list" class="bg-white p-6 rounded-xl shadow-sm space-y-4">
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Items to Buy</h3>
+        </div>
+      `;
+      const form = document.getElementById('market-todo-form');
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const item = document.getElementById('todo-item').value.trim();
+        if (!item) { showToast('Please enter an item to buy.'); return; }
+        marketTodos.push({ id: Date.now(), item, completed: false });
+        saveData();
+        renderMarketTodo();
+      });
+      const list = document.getElementById('todo-list');
+      const itemsHtml = marketTodos.map(todo => `
+        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+          <span class="${todo.completed ? 'line-through text-gray-400' : ''}">${todo.item}</span>
+          <div class="flex space-x-2">
+            <button onclick="toggleMarketTodo(${todo.id})" class="text-green-500 hover:text-green-700" aria-label="Toggle completion">
+              ✓
+            </button>
+            <button onclick="deleteMarketTodo(${todo.id})" class="text-red-500 hover:text-red-700" aria-label="Delete item">✕</button>
+          </div>
+        </div>
+      `).join('');
+      list.innerHTML += itemsHtml || `<p class="text-gray-500">No items added.</p>`;
+    }
+    function toggleMarketTodo(id) {
+      const t = marketTodos.find(x => x.id === id);
+      if (t) { t.completed = !t.completed; saveData(); renderMarketTodo(); }
+    }
+    function deleteMarketTodo(id) {
+      marketTodos = marketTodos.filter(x => x.id !== id); saveData(); renderMarketTodo();
+    }
+
+    // REMINDERS
+    function renderReminders() {
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">Reminders</h2>
+        <form id="reminder-form" class="space-y-4 mb-6 bg-gray-100 p-6 rounded-xl">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Reminder</label>
+            <input type="text" id="reminder-text" class="form-input" placeholder="e.g., Call customer John Doe" required>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Date</label>
+            <input type="date" id="reminder-date" class="form-input">
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded-lg">Add Reminder</button>
+        </form>
+        <div id="reminders-list" class="bg-white p-6 rounded-xl shadow-sm space-y-4">
+          <h3 class="text-lg font-semibold text-gray-800 mb-2">Upcoming Reminders</h3>
+        </div>
+      `;
+      document.getElementById('reminder-form').addEventListener('submit', e=>{
+        e.preventDefault();
+        const text = document.getElementById('reminder-text').value.trim();
+        if (!text) { showToast('Please enter reminder text.'); return; }
+        const date = document.getElementById('reminder-date').value;
+        reminders.push({ id: Date.now(), text, date, completed: false });
+        saveData();
+        renderReminders();
+      });
+      const list = document.getElementById('reminders-list');
+      const items = reminders.sort((a,b)=> new Date(a.date||0) - new Date(b.date||0)).map(r => `
+        <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+          <div>
+            <p class="${r.completed ? 'line-through text-gray-400' : ''} font-medium">${r.text}</p>
+            ${r.date ? `<p class="text-sm text-gray-500">Date: ${r.date}</p>` : ''}
+          </div>
+          <div class="flex space-x-2">
+            <button onclick="toggleReminder(${r.id})" class="text-green-500 hover:text-green-700">✓</button>
+            <button onclick="deleteReminder(${r.id})" class="text-red-500 hover:text-red-700">✕</button>
+          </div>
+        </div>
+      `).join('');
+      list.innerHTML += items || `<p class="text-gray-500">No reminders.</p>`;
+    }
+    function toggleReminder(id) {
+      const r = reminders.find(x => x.id === id);
+      if (r) { r.completed = !r.completed; saveData(); renderReminders(); }
+    }
+    function deleteReminder(id) {
+      reminders = reminders.filter(x => x.id !== id); saveData(); renderReminders();
+    }
+
+    // BACKUP / RESTORE
+    function renderBackupRestore() {
+      const data = { orders, marketTodos, reminders, customerData };
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">Backup & Restore</h2>
+        <div class="space-y-6">
+          <div>
+            <h3 class="text-lg font-semibold mb-2">Export Data</h3>
+            <button id="export-btn" class="bg-indigo-600 text-white py-2 px-4 rounded-lg">Download JSON Backup</button>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold mb-2">Import Data</h3>
+            <input type="file" id="import-file" accept=".json">
+            <button id="import-btn" class="bg-indigo-600 text-white py-2 px-4 rounded-lg mt-2">Restore Data</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('export-btn').addEventListener('click', ()=>{
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tailor_shop_backup_${new Date().toISOString()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded.');
+      });
+      document.getElementById('import-btn').addEventListener('click', ()=>{
+        const fi = document.getElementById('import-file');
+        if (!fi.files.length) { showToast('Please select a JSON file to import.'); return; }
+        const file = fi.files[0];
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (imported.orders && imported.marketTodos && imported.reminders && imported.customerData) {
+              orders = imported.orders;
+              marketTodos = imported.marketTodos;
+              reminders = imported.reminders;
+              customerData = imported.customerData;
+              orders.forEach(o => { if (!Array.isArray(o.payments)) o.payments = []; if (typeof o.receivedPayment !== 'number') o.receivedPayment = 0; });
+              saveData();
+              showToast('Data restored successfully.');
+              setActiveTab('dashboard');
+              renderDashboard();
+            } else {
+              showToast('Invalid backup file format.');
+            }
+          } catch (err) {
+            showToast('Failed to parse backup file.');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // ORDER ENTRY (stitching)
+    function renderOrderEntry() {
+      const now = new Date();
+      const date = now.toLocaleDateString();
+      const time = now.toLocaleTimeString();
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">New Suit Order Entry</h2>
+        <form id="order-entry-form" class="space-y-4" novalidate>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Customer Name / Mobile No.</label>
+            <input type="text" id="customerSearch" placeholder="e.g., John Doe or 9876543210" class="mt-1 form-input" autocomplete="off">
+          </div>
+          <div id="customer-info-fields" class="space-y-4" aria-live="polite">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Customer Name</label>
+              <input type="text" id="customerName" class="mt-1 form-input" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+              <input type="tel" id="customerMobile" class="mt-1 form-input" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Address</label>
+              <input type="text" id="customerAddress" class="mt-1 form-input">
+            </div>
+          </div>
+          <div id="order-details-container" class="space-y-6 bg-gray-50 p-6 rounded-xl">
+            <h3 class="text-lg font-semibold text-gray-800">Order Details</h3>
+            <p class="text-sm text-gray-600"><strong>Order ID:</strong> <span id="order-id"></span></p>
+            <p class="text-sm text-gray-600"><strong>Booking Date & Time:</strong> ${date} ${time}</p>
+            <div id="sub-orders-list" class="space-y-4"></div>
+            <button type="button" id="add-sub-order-btn" class="w-full bg-blue-500 text-white font-semibold py-2 px-4 rounded-lg">+ Add Sub-Order</button>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg">Save Order</button>
+        </form>
+      `;
+      const customerSearchInput = document.getElementById('customerSearch');
+      customerSearchInput.addEventListener('input', () => {
+        const q = customerSearchInput.value.toLowerCase();
+        const found = customerData.find(c => (c.name || '').toLowerCase().includes(q) || (c.mobile || '').includes(q));
+        if (found) {
+          document.getElementById('customerName').value = found.name;
+          document.getElementById('customerMobile').value = found.mobile;
+          document.getElementById('customerAddress').value = found.address || '';
+          document.getElementById('customer-info-fields').dataset.customerId = found.id;
+          fillAllMeasurements(found.measurements || {});
+          showToast('Customer found! Measurements auto-filled.');
+        } else {
+          delete document.getElementById('customer-info-fields').dataset.customerId;
+        }
+      });
+
+      document.getElementById('order-id').textContent = `ORD-${now.getTime().toString().slice(-6)}`;
+
+      function addSubOrderForm(measurements = {}) {
+        const list = document.getElementById('sub-orders-list');
+        const newIndex = list.children.length;
+        const subOrderHtml = `
+          <div class="bg-white p-4 rounded-xl shadow-sm sub-order-form">
+            <h4 class="font-semibold mb-2">Sub-Order #${newIndex + 1}</h4>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Item Name</label>
+              <input type="text" name="item-name" class="mt-1 form-input" required placeholder="e.g., Kurta Pajama">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Charges (₹)</label>
+              <input type="number" name="charges" class="mt-1 form-input" required min="0" step="0.01">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Pickup Date</label>
+              <input type="date" name="pickupDate" class="mt-1 form-input" required>
+            </div>
+            <h5 class="text-sm font-medium text-gray-700 mt-4 mb-2">Measurements</h5>
+            <div class="grid grid-cols-2 gap-4">
+              <div><label class="text-sm">Chest (C)</label><input type="number" name="chest" class="form-input" value="${measurements.chest || ''}"></div>
+              <div><label class="text-sm">Waist (W)</label><input type="number" name="waist" class="form-input" value="${measurements.waist || ''}"></div>
+              <div><label class="text-sm">Thigh (T)</label><input type="number" name="thigh" class="form-input" value="${measurements.thigh || measurements.pate || ''}"></div>
+              <div><label class="text-sm">Hips (H)</label><input type="number" name="hips" class="form-input" value="${measurements.hips || ''}"></div>
+              <div><label class="text-sm">Sleeve L</label><input type="number" name="sleeveLength" class="form-input" value="${measurements.sleeveLength || ''}"></div>
+              <div><label class="text-sm">Sleeve M</label><input type="number" name="sleeveMouth" class="form-input" value="${measurements.sleeveMouth || ''}"></div>
+              <div><label class="text-sm">Neck F</label><input type="number" name="neckFront" class="form-input" value="${measurements.neckFront || ''}"></div>
+              <div><label class="text-sm">Neck B</label><input type="number" name="neckBack" class="form-input" value="${measurements.neckBack || ''}"></div>
+              <div><label class="text-sm">Bottom L</label><input type="number" name="bottomSalwarLength" class="form-input" value="${measurements.bottomSalwarLength || ''}"></div>
+              <div><label class="text-sm">Bottom M</label><input type="number" name="bottomSalwarMouth" class="form-input" value="${measurements.bottomSalwarMouth || ''}"></div>
+              <div><label class="text-sm">Bottom W</label><input type="number" name="bottomSalwarWaist" class="form-input" value="${measurements.bottomSalwarWaist || ''}"></div>
+            </div>
+            <div class="mt-4">
+              <label class="block text-sm font-medium text-gray-700">Special Notes</label>
+              <textarea name="notes" class="mt-1 form-textarea" placeholder="e.g., Narrow bottom, side slits with embroidery"></textarea>
+            </div>
+            ${ newIndex > 0 ? `<div class="mt-4"><button type="button" onclick="this.closest('.sub-order-form').remove()" class="text-red-500 hover:text-red-700 text-sm">Remove Item</button></div>` : '' }
+          </div>
+        `;
+        list.insertAdjacentHTML('beforeend', subOrderHtml);
+      }
+
+      function fillAllMeasurements(measurements) {
+        const lastForm = document.querySelector('.sub-order-form:last-child');
+        if (!lastForm) return;
+        lastForm.querySelector('input[name="chest"]').value = measurements.chest || '';
+        lastForm.querySelector('input[name="waist"]').value = measurements.waist || '';
+        lastForm.querySelector('input[name="thigh"]').value = measurements.thigh || measurements.pate || '';
+        lastForm.querySelector('input[name="hips"]').value = measurements.hips || '';
+        lastForm.querySelector('input[name="sleeveLength"]').value = measurements.sleeveLength || '';
+        lastForm.querySelector('input[name="sleeveMouth"]').value = measurements.sleeveMouth || '';
+        lastForm.querySelector('input[name="neckFront"]').value = measurements.neckFront || '';
+        lastForm.querySelector('input[name="neckBack"]').value = measurements.neckBack || '';
+        lastForm.querySelector('input[name="bottomSalwarLength"]').value = measurements.bottomSalwarLength || '';
+        lastForm.querySelector('input[name="bottomSalwarMouth"]').value = measurements.bottomSalwarMouth || '';
+        lastForm.querySelector('input[name="bottomSalwarWaist"]').value = measurements.bottomSalwarWaist || '';
+      }
+
+      document.getElementById('add-sub-order-btn').addEventListener('click', ()=> addSubOrderForm({}));
+      addSubOrderForm({}); // default one
+
+      document.getElementById('order-entry-form').addEventListener('submit', e=>{
+        e.preventDefault();
+        const subOrders = Array.from(document.querySelectorAll('.sub-order-form')).map(form=>{
+          const measurements = {};
+          form.querySelectorAll('input[type="number"]').forEach(input => { if (input.name) measurements[input.name] = input.value; });
+          return {
+            item: (form.querySelector('[name="item-name"]').value || '').trim(),
+            charges: parseFloat(form.querySelector('[name="charges"]').value) || 0,
+            pickupDate: form.querySelector('[name="pickupDate"]').value,
+            measurements,
+            notes: (form.querySelector('[name="notes"]').value || '').trim()
+          };
+        });
+        if (subOrders.length === 0) { showToast('Please add at least one item.'); return; }
+        if (subOrders.some(s => !s.item || !s.charges || !s.pickupDate)) { showToast('Please fill all required sub-order fields.'); return; }
+
+        const customerName = document.getElementById('customerName').value.trim();
+        const customerMobile = document.getElementById('customerMobile').value.trim();
+        if (!customerName || !customerMobile) { showToast('Please fill customer name and mobile.'); return; }
+        const customerAddress = document.getElementById('customerAddress').value.trim();
+
+        const newOrder = {
+          id: Date.now(),
+          orderNumber: `ORD-${Date.now().toString().slice(-6)}`,
+          customerName,
+          customerMobile,
+          customerAddress,
+          bookingDate: new Date().toISOString(),
+          type: 'stitching',
+          status: 'Pending',
+          paymentReceived: false,
+          receivedPayment: 0,
+          payments: [],
+          items: subOrders
+        };
+        orders.push(newOrder);
+
+        // Update or create customer profile
+        const customerId = document.getElementById('customer-info-fields').dataset.customerId;
+        if (customerId) {
+          const idx = customerData.findIndex(c => c.id == customerId);
+          if (idx !== -1) {
+            customerData[idx].measurements = subOrders[0].measurements;
+            customerData[idx].name = customerName;
+            customerData[idx].mobile = customerMobile;
+            customerData[idx].address = customerAddress;
+          }
+        } else {
+          customerData.push({
+            id: Date.now() + 1,
+            name: customerName,
+            mobile: customerMobile,
+            address: customerAddress,
+            measurements: subOrders[0].measurements
+          });
+        }
+        saveData();
+        showToast('Order saved successfully!');
+        renderOrderEntry(); // reset the form view
+      });
+    }
+
+    // ALTERATIONS
+    function renderAlterations() {
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">Alterations & Repairs</h2>
+        <form id="alteration-form" class="space-y-4" novalidate>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Customer Name / Mobile No.</label>
+            <input type="text" id="customerSearchAlt" placeholder="e.g., John Doe or 9876543210" class="mt-1 form-input">
+          </div>
+          <div id="customer-info-fields-alt" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Customer Name</label>
+              <input type="text" id="customerNameAlt" class="mt-1 form-input" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Mobile Number</label>
+              <input type="tel" id="customerMobileAlt" class="mt-1 form-input" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Address</label>
+              <input type="text" id="customerAddressAlt" class="mt-1 form-input">
+            </div>
+          </div>
+          <div class="space-y-4 bg-gray-50 p-6 rounded-xl">
+            <h3 class="text-lg font-semibold text-gray-800">Service Details</h3>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Service Description</label>
+              <textarea id="descriptionAlt" class="mt-1 form-textarea" placeholder="e.g., Kurta sleeve alteration, pant repair" required></textarea>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Charges (₹)</label>
+              <input type="number" id="chargesAlt" class="mt-1 form-input" required min="0" step="0.01">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Pickup Date</label>
+              <input type="date" id="pickupDateAlt" class="mt-1 form-input" required>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Status</label>
+              <select id="statusAlt" class="mt-1 form-select" required>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-3 px-4 rounded-lg">Save Service</button>
+        </form>
+      `;
+      document.getElementById('customerSearchAlt').addEventListener('input', ()=>{
+        const val = document.getElementById('customerSearchAlt').value.toLowerCase();
+        const found = customerData.find(c => (c.name || '').toLowerCase().includes(val) || (c.mobile || '').includes(val));
+        if (found) {
+          document.getElementById('customerNameAlt').value = found.name;
+          document.getElementById('customerMobileAlt').value = found.mobile;
+          document.getElementById('customerAddressAlt').value = found.address || '';
+          showToast('Customer found!');
+        }
+      });
+      document.getElementById('alteration-form').addEventListener('submit', e=>{
+        e.preventDefault();
+        const customerName = document.getElementById('customerNameAlt').value.trim();
+        const customerMobile = document.getElementById('customerMobileAlt').value.trim();
+        if (!customerName || !customerMobile) { showToast('Please fill customer name and mobile.'); return; }
+        const customerAddress = document.getElementById('customerAddressAlt').value.trim();
+        const description = document.getElementById('descriptionAlt').value.trim();
+        const charges = parseFloat(document.getElementById('chargesAlt').value) || 0;
+        const pickupDate = document.getElementById('pickupDateAlt').value;
+        const status = document.getElementById('statusAlt').value;
+        if (!description || !charges || !pickupDate) { showToast('Please fill all required service details.'); return; }
+        const newAlteration = {
+          id: Date.now(),
+          orderNumber: 'ALT-' + Date.now().toString().slice(-6),
+          customerName,
+          customerMobile,
+          customerAddress,
+          bookingDate: new Date().toISOString(),
+          type: 'alteration',
+          description,
+          charges,
+          pickupDate,
+          status,
+          paymentReceived: false,
+          receivedPayment: 0,
+          payments: []
+        };
+        if (status === 'Completed') newAlteration.completedDate = new Date().toISOString();
+        orders.push(newAlteration);
+        saveData();
+        showToast('Alteration service saved successfully!');
+        renderAlterations();
+      });
+    }
+
+    // LEDGER
+    function renderLedger() {
+      document.getElementById('app-content').innerHTML = `
+        <h2 class="text-2xl font-bold mb-6">Order Ledger</h2>
+        <div class="overflow-x-auto bg-white p-6 rounded-xl shadow-sm">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Charges</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Booking Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pickup Date</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Received</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Balance</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+      `;
+      const body = document.getElementById('ledger-table-body');
+      body.innerHTML = '';
+      orders.slice().sort((a,b)=> b.id - a.id).forEach(order=>{
+        const totalCharges = order.type === 'stitching' ? (order.items ? order.items.reduce((s,i)=> s + (parseFloat(i.charges)||0), 0) : 0) : (parseFloat(order.charges)||0);
+        const pickupDate = order.type === 'stitching' ? (order.items && order.items.length>0 ? order.items[0].pickupDate : 'N/A') : (order.pickupDate || 'N/A');
+        const itemsList = order.type === 'stitching' ? (order.items ? order.items.map(i=>i.item || '-').join(', ') : '-') : (order.description || '-');
+        const paymentReceived = order.receivedPayment || 0;
+        const balance = Math.max(0, totalCharges - paymentReceived);
+        const statusBadge = order.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="px-6 py-4 whitespace-nowrap">${order.orderNumber}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${order.customerName}</td>
+          <td class="px-6 py-4">${itemsList}</td>
+          <td class="px-6 py-4 whitespace-nowrap">₹${totalCharges.toFixed(2)}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${formatDateLocal(order.bookingDate)}</td>
+          <td class="px-6 py-4 whitespace-nowrap">${pickupDate}</td>
+          <td class="px-6 py-4 whitespace-nowrap"><span class="status-badge ${statusBadge}">${order.status}</span></td>
+          <td class="px-6 py-4 whitespace-nowrap">₹${paymentReceived.toFixed(2)}</td>
+          <td class="px-6 py-4 whitespace-nowrap">₹${balance.toFixed(2)}</td>
+          <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+            <button onclick="editOrder(${order.id})" class="text-indigo-600 hover:text-indigo-900 mx-1">Edit</button>
+            <button onclick="deleteOrder(${order.id})" class="text-red-600 hover:text-red-900 mx-1">Delete</button>
+            ${ balance > 0 ? `<button onclick="receivePayment(${order.id})" class="text-blue-600 hover:text-blue-900 mx-1">Receive Payment</button>` : '' }
+            ${ order.status === 'Pending' ? `<button onclick="toggleStatus(${order.id})" class="text-green-600 hover:text-green-900 mx-1">Mark Complete</button>` : '' }
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    // DAILY REPORTS: scheduling and modal
+    function scheduleDailyReport() {
+      try {
+        // compute ms until next 22:00 local
+        const now = new Date();
+        const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 22, 0, 0, 0);
+        if (now >= next) next.setDate(next.getDate() + 1);
+        const ms = next.getTime() - now.getTime();
+        setTimeout(() => {
+          showDailyReport(false);
+          // after first fire, schedule every 24h
+          setInterval(() => showDailyReport(false), 24 * 60 * 60 * 1000);
+        }, ms);
+      } catch (err) {
+        console.error('Failed to schedule daily report', err);
+      }
+    }
+
+    function showDailyReport(manual = false) {
+      // avoid showing multiple times per day unless manual
+      const today = new Date().toISOString().slice(0,10);
+      const lastShown = localStorage.getItem('lastDailyReportDate') || '';
+      if (!manual && lastShown === today) return;
+      // compute summary for today
+      const todayIso = new Date().toISOString();
+      const newOrders = orders.filter(o => isSameLocalDay(o.bookingDate, todayIso));
+      const paymentsTodayEntries = [];
+      orders.forEach(o => {
+        if (!Array.isArray(o.payments)) return;
+        o.payments.forEach(p => {
+          if (isSameLocalDay(p.date, todayIso)) paymentsTodayEntries.push({ orderId: o.id, orderNumber: o.orderNumber, amount: parseFloat(p.amount)||0, customerName: o.customerName });
+        });
+      });
+      const paymentsTotal = paymentsTodayEntries.reduce((s,p)=> s + p.amount, 0);
+      const completedToday = orders.filter(o => isSameLocalDay(o.completedDate, todayIso));
+      // total outstanding balance across all orders
+      const outstanding = orders.reduce((s,o) => {
+        const totalCharges = o.type === 'stitching' ? (o.items ? o.items.reduce((ss,i)=> ss + (parseFloat(i.charges)||0),0) : 0) : (parseFloat(o.charges)||0);
+        const paid = o.payments ? o.payments.reduce((ss,p)=> ss + (parseFloat(p.amount)||0),0) : 0;
+        return s + Math.max(0, totalCharges - paid);
+      }, 0);
+
+      // prepare modal content
+      const body = document.getElementById('daily-report-body');
+      let html = `
+        <div class="space-y-3">
+          <p class="text-sm text-gray-600">Report date: <strong>${new Date().toLocaleDateString()}</strong></p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 bg-gray-50 rounded">
+              <h4 class="font-semibold">New Orders</h4>
+              <p class="text-2xl font-bold"> ${newOrders.length} </p>
+              ${newOrders.slice(0,6).map(o=>`<div class="text-sm text-gray-700 mt-2"><strong>${escapeHtml(o.orderNumber)}</strong> - ${escapeHtml(o.customerName)}</div>`).join('')}
+            </div>
+            <div class="p-4 bg-gray-50 rounded">
+              <h4 class="font-semibold">Payments Received Today</h4>
+              <p class="text-2xl font-bold"> ₹${paymentsTotal.toFixed(2)} </p>
+              ${paymentsTodayEntries.slice(0,6).map(p=>`<div class="text-sm text-gray-700 mt-2">₹${p.amount.toFixed(2)} - ${escapeHtml(p.orderNumber)} (${escapeHtml(p.customerName)})</div>`).join('')}
+            </div>
+            <div class="p-4 bg-gray-50 rounded">
+              <h4 class="font-semibold">Outstanding Balance (All Orders)</h4>
+              <p class="text-2xl font-bold"> ₹${outstanding.toFixed(2)} </p>
+            </div>
+            <div class="p-4 bg-gray-50 rounded">
+              <h4 class="font-semibold">Completed Today</h4>
+              <p class="text-2xl font-bold"> ${completedToday.length} </p>
+              ${completedToday.slice(0,6).map(o=>`<div class="text-sm text-gray-700 mt-2"><strong>${escapeHtml(o.orderNumber)}</strong> - ${escapeHtml(o.customerName)}</div>`).join('')}
+            </div>
+          </div>
+
+          <div>
+            <h4 class="font-semibold mt-3">Details</h4>
+            <div class="mt-2 text-sm text-gray-700">
+              <strong>New Orders:</strong> ${newOrders.length} • <strong>Payments:</strong> ₹${paymentsTotal.toFixed(2)} • <strong>Outstanding:</strong> ₹${outstanding.toFixed(2)} • <strong>Completed Today:</strong> ${completedToday.length}
+            </div>
+          </div>
+        </div>
+      `;
+      body.innerHTML = html;
+      // show modal
+      const modal = document.getElementById('daily-report-modal');
+      modal.classList.remove('hidden-modal');
+
+      // set last shown date (unless manual = false? still set so it won't reappear again today)
+      localStorage.setItem('lastDailyReportDate', today);
+
+      // download handler
+      const downloadBtn = document.getElementById('download-daily-report');
+      downloadBtn.onclick = () => {
+        // build CSV with sections
+        const rows = [];
+        rows.push(['Section','Order ID','Customer','Amount','Notes','Date']);
+        rows.push(['New Orders','','','','','']);
+        newOrders.forEach(o => rows.push(['New Order', o.orderNumber || '', o.customerName || '', '', (o.type==='stitching' ? (o.items ? o.items.map(i=>i.item).join('; ') : '') : (o.description||'')), formatDateLocal(o.bookingDate)]));
+        rows.push([]);
+        rows.push(['Payments','','','','','']);
+        paymentsTodayEntries.forEach(p => rows.push(['Payment', p.orderNumber || '', p.customerName || '', p.amount.toFixed(2), '', new Date().toLocaleString()]));
+        rows.push([]);
+        rows.push(['Completed Today','','','','','']);
+        completedToday.forEach(o => rows.push(['Completed', o.orderNumber || '', o.customerName || '', '', '', formatDateLocal(o.completedDate)]));
+        // CSV stringify
+        const csv = rows.map(r => r.map(c => {
+          if (c === undefined || c === null) return '""';
+          const s = String(c).replace(/"/g,'""');
+          return `"${s}"`;
+        }).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daily_report_${new Date().toISOString().slice(0,10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      };
+
+      document.getElementById('close-daily-report').onclick = () => {
+        document.getElementById('daily-report-modal').classList.add('hidden-modal');
+      };
+    }
+
+    // initial schedule check (call once on load)
+    // also attach manual trigger from dashboard rendered earlier
+
+    // The rest functions (renderCustomerProfiles, market todo, etc.) are already defined above.
+
+    // Initial load
+    window.addEventListener('DOMContentLoaded', ()=>{
+      loadData();
+      renderDashboard();
+      setActiveTab('dashboard');
+      // schedule the daily report
+      scheduleDailyReport();
+      // if it's past 22:00 and report wasn't shown today, show it now
+      const now = new Date();
+      if (now.getHours() >= 22) {
+        const today = new Date().toISOString().slice(0,10);
+        const lastShown = localStorage.getItem('lastDailyReportDate') || '';
+        if (lastShown !== today) {
+          // small delay so UI is visible
+          setTimeout(()=> showDailyReport(false), 600);
+        }
+      }
+    });
+
+    // expose some functions globally for inline handlers
+    window.receivePayment = receivePayment;
+    window.editOrder = editOrder;
+    window.deleteOrder = deleteOrder;
+    window.toggleStatus = toggleStatus;
+    window.renderLedger = renderLedger;
+    window.renderDashboard = renderDashboard;
+    window.renderOrderEntry = renderOrderEntry;
+    window.renderAlterations = renderAlterations;
+    window.renderMarketTodo = renderMarketTodo;
+    window.renderReminders = renderReminders;
+    window.renderCustomerProfiles = renderCustomerProfiles;
+    window.renderBackupRestore = renderBackupRestore;
+    window.addNewCustomer = addNewCustomer;
+    window.editCustomer = editCustomer;
+    window.deleteCustomer = deleteCustomer;
+    window.toggleMarketTodo = toggleMarketTodo;
+    window.deleteMarketTodo = deleteMarketTodo;
+    window.toggleReminder = toggleReminder;
+    window.deleteReminder = deleteReminder;
+  </script><script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}</script>
+<script src="./script.js"></script></body></html>
